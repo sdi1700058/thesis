@@ -5,28 +5,498 @@
   UprightFont=*, BoldFont=* Bold, ItalicFont=* Italic, BoldItalicFont=* Bold Italic]
 \usepackage{booktabs,tabularx,array}
 \usepackage[hidelinks]{hyperref}
-\renewcommand{\thesubsection}{\arabic{subsection}}
 \setlength{\emergencystretch}{2em}
 
 \begin{document}
 
-\section*{Draft 1 (27/11)}
+\bigskip\noindent\textbf{FIRST TRY 22/11 (just the first sentence of each paragraph)}\par\medskip
+
+
+\noindent Neuro-Symbolic Learning of Planning Models from Observations\par
+
+\begin{itemize}
+\item The planning stage of our evaluation needs to know what a learned planning model receives as input and how its authors test it, and this section reviews both.
+\item Neuro-symbolic AI integrates neural network learning with symbolic knowledge representation and logical reasoning~\cite{garcez2023neurosymbolic}.
+\item Action models from symbolic data: Classical planning describes an action by its preconditions, an add list, and a delete list, which is the operator form of STRIPS~\cite{fikes1971strips}.
+\item Models from the state space: Bonet and Geffner~\cite{bonet2020firstorder} drop the given predicates and learn a first-order domain from the labelled graph of a state space, whose nodes have no inner structure and whose edge labels are the action types.
+\item Models in a learned latent space: Asai and Fukunaga~\cite{asai2018latplan} introduce Latplan, which encodes images into propositions with a discrete autoencoder and solves image-based puzzles from unlabeled image pairs of valid moves.
+\item FOSAE removes the propositional limit, because it takes the feature vectors of the objects in a scene and learns predicates whose arguments are objects, with a reconstruction loss as its only training signal.
+\item Bilevel neuro-symbolic planning: NSRT~\cite{chitnis2022nsrt} learns relational transition models with lifted preconditions and effects from continuous object-oriented states and actions, with the predicates given.
+\item Symbols from robot interaction: DeepSym~\cite{ahmetoglu2022deepsym} trains an encoder of discrete object symbols to predict the effects of the actions of a simulated robot, and it turns the learned rules into PPDDL operators for a probabilistic planner.
+\item Lifted action models from visual traces: ROSAME~\cite{xi2024rosame} learns the preconditions and effects of each action schema from sequences of images and actions, with the final state as the only state label.
+\item Table~2 compares the families.
+\end{itemize}
+
+\noindent Visual Relationship Detection and Scene Graphs\par
+
+\begin{itemize}
+\item Our relation stage takes from visual relationship detection the unit of a relation and a baseline built on label statistics alone.
+\item Relations and scene graphs in images: Lu et al.~\cite{lu2016vrd} define a visual relationship as a pair of localized objects that a predicate connects, and they release the VRD dataset of 5,000 images with 70 predicates.
+\item Zellers et al.~\cite{zellers2018motifs} find that in Visual Genome the most frequent predicate of a pair of object labels is correct 70\% of the time, and they turn this statistic into FREQ, that is, a baseline that never looks at the image.
+\item Relations in video: Shang et al.~\cite{shang2017vidvrd} introduce video visual relation detection together with the ImageNet-VidVRD dataset, and in this task the subject and the object of each triplet are box trajectories over the time span of the relation.
+\item Action Genome~\cite{ji2020actiongenome} represents an action as a change in the relations between the person and the objects, so that sitting on a sofa unfolds from \emph{person next to sofa} to \emph{in front of sofa} and finally to \emph{sitting on sofa}.
+\item Weak, open-vocabulary, and unsupervised relations: RePro~\cite{gao2023repro} detects video relations whose objects and predicates were not seen in training, but it trains on the labelled triplets of the base categories.
+\item ViRel~\cite{zeng2022virel} learns relations without relation labels, from an analogy between images of the same task, and labels them with k-means only after training.
+\end{itemize}
+
+\noindent Datasets for Relational Video\par
+
+\begin{itemize}
+\item Our evaluation needs real video in which the objects carry bounding boxes and the pairs of objects carry true relations, since the relation measures of Section~2.4 compare the learned predicates with these relations.
+\item Something-Else~\cite{materzynska2020somethingelse} adds boxes for the hands and the objects of the action to 180,049 videos of Something-Something V2~\cite{goyal2017something}, in which crowd workers act out caption templates such as ``Dropping [something] into [something]'', and it adds no relation labels.
+\item Several other datasets came close to a rung.
+\item CLEVRER~\cite{yi2020clevrer} is the synthetic counterpart of these datasets.
+\item In a last group, nearly every relation starts at a person or a hand.
+\end{itemize}
+
+\noindent Evaluation of Relations and of Plans\par
+
+\begin{itemize}
+\item This section reviews the measures of the relation stage and of the planning stage.
+\item Lu et al.~\cite{lu2016vrd} score visual relationship detection (Section~2.1.2) by Recall@50 and Recall@100, that is, the fraction of cases in which the correct relation is among the top predictions.
+\item For video, VrdONE~\cite{jiang2024vrdone} states the protocol of ImageNet-VidVRD~\cite{shang2017vidvrd} (Section~2.1.2), in which a triplet is correct when its classes match and its trajectories overlap the truth, for example with vIoU above 0.5, and the score is mAP with Recall@50 and Recall@100.
+\item Therefore, our relation stage reports two measures in the experiments chapter.
+\item A named score applies to FOSAE only after a map names each learned predicate from the vocabulary of the dataset.
+\item Xie et al.~\cite{xie2016dec} score clusters by their accuracy under the best one-to-one map, which gives each name to one cluster at most, and they compute this map with the Hungarian method of Kuhn~\cite{kuhn1955hungarian}.
+\item Name-free scores need no map.
+\item As a result, we report three views of the same predictions in the experiments chapter.
+\item Stern et al.~\cite{stern2025evaluating} state that learned planning models have no standard evaluation metrics or benchmarks, and they group the metrics in use into three families.
+\item Latplan~\cite{asai2022latplan} counts found, valid, and optimal plans (Section~2.1.1), and since a found plan is correct only for the learned PDDL model, a domain-specific validator checks each decoded state and transition.
+\item For predictive power, Latplan measures successor prediction with the absolute error between the encoded next state and the predicted one, averaged over the bits and the test set.
+\item Martinez et al.~\cite{martinez2017motion} show that a zero-velocity baseline, which predicts the last observed frame, beats published motion predictors.
+\item Consequently, each of our tables has three reference sources beside FOSAE.
+\item In Table~2, the relation papers score named relations against labels and run no planner, while all planning papers except one score plans or successors on symbolic traces or synthetic images.
+\end{itemize}
+
+\noindent Position of This Thesis\par
+
+\begin{itemize}
+\item We now set this thesis against the closest works of Sections~2.1.1 and~2.4, one work or one pair of works at a time.
+\item Latplan~\cite{asai2018latplan,asai2022latplan} and the Cube-Space AE~\cite{asai2020cubespace} differ from this thesis in two ways.
+\item The original evaluation of FOSAE~\cite{asai2019fosae} differs from ours in two ways.
+\item Occhipinti et al.~\cite{occhipinti2022grounded}, who learn crisp first-order models grounded in parsed images, differ from us in two ways.
+\item The two works of Xi et al.~\cite{xi2024rosame,xi2026lifted} on lifted action models from images also differ in two ways.
+\item Athalye et al.~\cite{athalye2026pixels} learn predicates and operators for planning from real camera images with pix2pred, and their method differs from ours in two ways.
+\item On the side of evaluation, the closest work that we found is the survey of Stern et al.~\cite{stern2025evaluating}, whose three metric families Section~2.4 describes, and our framework differs from it in two ways.
+\item Overall, the main distinguishing feature of this thesis is that, among the works that we reviewed, it is the first to move FOSAE to real video and to evaluate it in two stages, relation extraction and planning, against a uniform random model, a trivial baseline, and an oracle.
+\end{itemize}
+
+
+\bigskip\noindent\textbf{QUESTIONS 23/11 (what does the related work have to answer?)}\par\medskip
+
+
+\begin{enumerate}
+\item Where does FOSAE come from? The Latplan line learns planning models from pixels, on synthetic images only.
+\item Who else learns symbols for planning from images today, and with which supervision and data?
+\item How does computer vision define and score relations in images and video?
+\item Which datasets give real video with objects and relations, and why these four?
+\item Where do the measures of the framework come from: learned action models, label matching for unnamed predicates, pair AP, and the controls?
+\end{enumerate}
+
+
+\bigskip\noindent\textbf{PAPERS 23/11 (aim 20-22: datasets we use + a few, metric papers, then methods)}\par\medskip
+
+
+\begin{enumerate}
+\item materzynska2020somethingelse, dataset: the easy rung: boxes and tracks
+\item goyal2017something, dataset: the easy rung: the frames (Something-Something V2)
+\item dreher2020kit, dataset: the first medium rung
+\item zheng2023havid, dataset: the second medium rung
+\item shang2017vidvrd, dataset, measure: the hard rung, and the task and triplet mAP of video relation detection ?? paper closed access, only dataset page + code + VrdONE numbers
+\item ji2020actiongenome, dataset: studied, not used: person-object relations only
+\item yang2023pvsg, dataset: studied, not used: masks, not boxes (added 26/11)
+\item lu2016vrd, measure: the triplet task, recall at K, and relation error apart from detection error
+\item zellers2018motifs, measure: the frequency prior, the trivial baseline of triplet mAP
+\item nwoye2022splits, measure: ivtmetrics and the pair AP
+\item johnson2007em, measure: the many-to-one name map and its defect
+\item gao2008bayesian, measure: the cross-validated many-to-one map (m1\_cv)
+\item stern2025evaluating, measure: the families of measures for learned action models
+\item asai2020cubespace, measure, method: the constant effect, the source of the union rule
+\item juba2021sam, measure: the safe effect rule
+\item hewitt2019probes, measure: a score is read against a control
+\item asai2019fosae, method: the method under test
+\item asai2022latplan, method, measure: the framework of FOSAE, and the source of plans found and valid
+\item athalye2026pixels, method: predicates and operators from real images with a vision-language model
+\item xi2026lifted, method: lifted action models from images without action labels
+\item silver2023predicate, method: predicates scored by planning, against an autoencoding objective
+\item huang2025laser, method: relations learned from captions on our easy-rung data (Something-Something, PDDL conditions, Something-Else boxes) (in instead of DeepSym, DeepSym is simulation only)
+\end{enumerate}
+
+Out: STRIPS, PDDL, Fast Downward, symbol grounding (background chapter?), Garcez and Lamb (intro?), Martinez 2017. Latplan AAAI 2018, VrdONE, Migimatsu and Bohg only one line each.\par
+
+
+\bigskip\noindent\textbf{DESCRIPTIONS 26/11 (4-5 lines each, same order as the notes: problem, method, data, evaluation, results)}\par\medskip
+
+
+\noindent Asai 2019, First-Order State AutoEncoder.\quad Asai (2019) extends Latplan from propositions to first-order logic, so that the latent describes objects and relations. Each predicate unit of FOSAE picks its arguments among object feature vectors with Gumbel-Softmax attention and outputs booleans through a shared network, trained by reconstruction alone. On a hand-coded 8-puzzle and a rendered Blocksworld, an oracle action model with blind search solves all 70 test instances, with about ten times fewer weights than the propositional autoencoder. \textit{(why: the method under test. Its data are synthetic, and its evaluation asks only whether a plan is found.)}\par\smallskip
+
+\noindent Asai and Muise 2020, Cube-Space AutoEncoder.\quad Asai and Muise (2020) note that the black-box successor networks of Latplan cannot use PDDL heuristics. Their Cube-Space AutoEncoder gives each action an effect that does not depend on the state, so every action has one fixed add and delete set and compiles into STRIPS. Fast Downward then plans on the learned PDDL of six puzzle domains and counts plans found, valid and optimal: blind search gives mostly valid plans in five domains and mostly invalid ones in Hanoi, while the earlier AMA2 mostly fails. \textit{(why: the constant effect behind our union rule of successor prediction.)}\par\smallskip
+
+\noindent Asai et al. 2022, Classical Planning in Deep Latent Space.\quad Asai et al. (2022) aim to learn a classical planning model from raw images without human involvement. Latplan encodes images as propositions with a discrete autoencoder, clusters transitions into actions and compiles their constant effects into STRIPS for Fast Downward. The six domains are synthetic images, and plans are counted as found, valid after decoding and optimal, within 10 minutes and 8 GB, and the best variant finds 254 plans with blind search, 247 of them valid. \textit{(why: the framework of FOSAE, and the source of our plans found and valid, the planner limits and the successor prediction.)}\par\smallskip
+
+\noindent Athalye et al. 2026, From Pixels to Predicates.\quad Athalye et al. (2026) learn symbolic world models for long-horizon robot tasks from a few image demonstrations. A pretrained vision-language model proposes and evaluates visual predicates on camera images, and a search keeps those whose PDDL operators plan best. Tested on two real Spot robot tasks and three simulated domains by the share of new tasks solved, the method succeeds in 25 of 30 real trials, against 16 for few-shot ViLa. \textit{(why: the nearest current work that learns planning predicates from real images, with a vision-language model where FOSAE uses no labels.)}\par\smallskip
+
+\noindent Dreher et al. 2020, KIT Bimanual Actions.\quad KIT Bimanual Actions comes from work on the action of each hand in natural two-handed manipulation (Dreher et al., 2020). Detected objects and hands become 3D boxes, rules compute 15 spatial relations between them, and a graph network reads consecutive scene graphs. The dataset has 540 RGB-D recordings of 6 subjects doing 9 tasks, with an action label for each hand and frame. Under leave-one-subject-out validation the classifier reaches a macro F1 of 0.63, and 0.31 when box centroids replace the relations. \textit{(why: the first medium rung. Its relations come from rules over detected boxes, and we join the relations of single frames into spans.)}\par\smallskip
+
+\noindent Gao and Johnson 2008, Bayesian Estimators for Unsupervised HMM POS Taggers.\quad Gao and Johnson (2008) explain why earlier comparisons of Bayesian estimators and EM for unsupervised HMM part-of-speech tagging disagree. They compare six estimators on the Penn Treebank at three corpus sizes, and to repair many-to-one accuracy they fit the map from states to tags on one half of the corpus and score the other half. Bayesian estimators win clearly on small data, while on the full corpus EM stays close, at 0.62 against 0.66. \textit{(why: the source of m1\_cv, the cross-validated many-to-one map that names the FOSAE predicates for the triplet mAP.)}\par\smallskip
+
+\noindent Goyal et al. 2017, The ''Something Something'' Video Database.\quad Something-Something (Goyal et al., 2017) starts from the argument that video labels should describe short physical actions that one frame cannot reveal. Crowd workers record clips for caption templates such as ''Dropping [something] into [something]'' with objects they choose, and pretended actions force a model to watch the object. The first release has 108,499 clips in 174 classes, without boxes, and template classification proves hard: a pretrained 3D network keeps 88.5\% top-1 error. \textit{(why: its second version gives the frames of our easy rung. Something-Else gives the boxes.)}\par\smallskip
+
+\noindent Hewitt and Liang 2019, Designing and Interpreting Probes with Control Tasks.\quad Hewitt and Liang (2019) ask whether high probe accuracy shows that a representation encodes linguistic structure, or that the probe learned the task. They pair each task with a control task of random but fixed outputs for each word type, and define selectivity as the gap between the two accuracies. Probing ELMo on Penn Treebank tags, MLP probes reach 97.3\% but also 93\% on the control, so their selectivity is about 4 points, against 26 for a linear probe. \textit{(why: the reason that every score of the framework sits next to a random model and a trivial baseline.)}\par\smallskip
+
+\noindent Huang et al. 2025, LASER.\quad Huang et al. (2025) ask whether video captions can replace costly scene graph labels as supervision. In LASER a language model turns each caption into a temporal logic specification, and a differentiable checker scores how well the predicted scene graphs over time satisfy it, which trains the perception model. On OpenPVSG and on Something-Something clips with PDDL conditions and Something-Else boxes, it nearly matches a model trained on true specifications, with 0.73 against 0.74 F1, and beats supervised baselines on most OpenPVSG recall scores. \textit{(why: the nearest relation learner on the data of our easy rung, with the same clips, PDDL conditions and boxes, but with captions as weak labels, where FOSAE uses none.)}\par\smallskip
+
+\noindent Ji et al. 2020, Action Genome.\quad In Action Genome, Ji et al. (2020) read actions as sequences of interactions between a person and objects. The dataset labels five frames per action in Charades videos with the objects involved and their attention, spatial and contact relations to the person, 1.7 million relations over 234,253 frames. Scene graph features raise action recognition from 42.5 to 44.3 mAP, or 60.3 with true graphs, and a frequency prior stays close to the best graph predictor. \textit{(why: a large video scene graph dataset, studied and not used. It labels only five frames per action interval, and every relation starts at the one person (DATASET-REPORT.md:657).)}\par\smallskip
+
+\noindent Johnson 2007, Why Doesn't EM Find Good HMM POS-Taggers?.\quad Why EM gives poor unsupervised part-of-speech taggers is the question of Johnson (2007), who compares it with Gibbs sampling and variational Bayes on the Penn Treebank. The states are scored against the gold tags with many-to-one accuracy, one-to-one accuracy and variation of information. Because many-to-one lets several states take the same frequent tag, EM with 50 states scores 0.62 many-to-one but only 0.40 one-to-one, as six tags cover over half of the tokens. \textit{(why: the many-to-one map and its defect. Our name maps give the 20 FOSAE predicates only 1 to 5 distinct names.)}\par\smallskip
+
+\noindent Juba, Le and Stern 2021, Safe Learning of Lifted Action Models.\quad Juba et al. (2021) want lifted action models whose plans never fail when executed. SAM learning starts with every literal as a precondition and no effects, and each observed transition only removes disproved preconditions or adds observed effects, which keeps the model safe. Tested on twelve IPC domains by the number of transitions needed to recover the true model, SAM needs at most as many as FAMA, often far fewer, and usually a single trajectory. \textit{(why: the source of the safe effect rule of our successor prediction.)}\par\smallskip
+
+\noindent Lu et al. 2016, Visual Relationship Detection with Language Priors.\quad Visual relationships far outnumber objects, so most relationship types have few examples, as Lu et al. (2016) note. They score objects and predicates with separate detectors and add word2vec priors that also allow zero-shot detection. On their VRD dataset of 5,000 images, scored by recall because mAP penalises unlabelled true relationships, the model reaches 47.87 R@100 when the objects are given but 14.70 when it must also detect them. \textit{(why: the triplet task, and the separation of relation error from detection error that our oracle condition follows.)}\par\smallskip
+
+\noindent Materzynska et al. 2020, Something-Else.\quad The Something-Else benchmark of Materzynska et al. (2020) asks whether a model recognises a known action done with unseen objects. Their network, STIN, reasons only over the boxes of the hand and the objects, within frames and along tracks. They add 16.9 million boxes to 180,049 Something-Something V2 videos and a compositional split, where I3D falls from 61.7 to 46.8 top-1 accuracy while STIN with an object identity embedding reaches 51.3 with true boxes. \textit{(why: the boxes and tracks of our easy rung. The paper has no relation labels, so our relations come from the PDDL domain of Migimatsu and Bohg.)}\par\smallskip
+
+\noindent Nwoye and Padoy 2022, Data Splits and Metrics for Surgical Action Triplets.\quad Nwoye and Padoy (2022) point out that work on surgical triplet datasets reports results on different splits. They fix standard splits for CholecT50 and CholecT45 and release ivtmetrics, which computes average precision for the whole instrument, verb and target triplet and for each part, in each video and then averaged. Their own versions of three baselines on the 50 laparoscopic videos reach at most 29.4\% triplet AP, while instruments alone reach about 89\%. \textit{(why: the source of our pair AP, which scores the object pairs of a relation without its name.)}\par\smallskip
+
+\noindent Shang et al. 2017, Video Visual Relation Detection.\quad Shang et al. (2017) define video visual relation detection: finding each subject-predicate-object triplet in a video together with the trajectories of its subject and object. Their baseline, as the released code shows, relates trajectory proposals in short overlapping segments and links them. ImageNet-VidVRD has 1,000 videos with 35 object categories and 132 predicates, and with a triplet match at volume IoU 0.5 the baseline reaches 8.58 mAP, as later work reports. \textit{(why: our hard rung, and the task and evaluator of our triplet mAP.)}\par\smallskip
+
+\noindent Silver et al. 2023, Predicate Invention for Bilevel Planning.\quad Silver et al. (2023) learn the predicates of bilevel planning, which engineers usually design, from demonstrations. A hill-climbing search scores candidate predicate sets with a surrogate of planning time, so the predicates are chosen by how well they plan. In four simulated robot environments with object features and harder test tasks, the learned predicates solve 96.8 to 100\% of the tasks, like hand-designed ones, while a bisimulation objective solves none in Painting. \textit{(why: predicates judged by planning, where FOSAE judges them by reconstruction.)}\par\smallskip
+
+\noindent Stern et al. 2025, Evaluating Planning Model-Learning Algorithms.\quad Stern et al. (2025) state that learning planning models from observations has no standard metrics. They group the measures in use into syntactic similarity to a reference model, predictive power on test states, and problem solving in the real environment. Testing four learners on 20 symbolic IPC domains, they find that the families disagree, for example 0.97 syntactic precision with no solved problem, and argue against syntactic metrics. \textit{(why: the families behind our planning measures. Successor prediction is predictive power, and plans found and valid are problem solving.)}\par\smallskip
+
+\noindent Xi, Gould and Thiébaux 2026, Lifted Action Models from Unsupervised Visual Traces.\quad Xi et al. (2026) learn lifted action models from image sequences without observing the actions. State and action predictors feed a differentiable action model, and a mixed-integer program repairs a few traces into a consistent explanation that becomes pseudo-labels. The five domains are synthetic images, the predicates and action signatures are given, and the learned model matches the true one up to renaming in all six settings, although no planner runs on it. \textit{(why: the nearest current method to FOSAE that learns first-order models from images. It is still synthetic, and it needs the predicates.)}\par\smallskip
+
+\noindent Yang et al. 2023, Panoptic Video Scene Graph Generation.\quad Boxes describe non-rigid objects and background regions poorly, and Yang et al. (2023) observe that box-based video scene graphs therefore miss relations. They ground every node with a pixel mask tube, and classify pairs of tubes over time after panoptic segmentation and tracking. Its 400 videos carry 126 object and 57 relation classes, and scored by triplet recall with mask volume IoU above 0.5, the best model reaches 3.88 R@20. \textit{(why: a video scene graph dataset that we studied and did not use, because its objects are masks and FOSAE takes boxes.)}\par\smallskip
+
+\noindent Zellers et al. 2018, Neural Motifs.\quad Zellers et al. (2018) measure how much each part of a scene graph triplet predicts the others. Since object labels decide most relation labels in Visual Genome, a frequency baseline that picks the most common predicate for a pair of labels, without the image, is already strong, and their model MotifNet adds global context with bidirectional LSTMs. Scored by recall at K, the baseline beats earlier methods and MotifNet adds 2.9 points of mean recall. \textit{(why: the frequency prior is the trivial baseline of our triplet mAP.)}\par\smallskip
+
+\noindent Zheng et al. 2023, HA-ViD.\quad Assembly datasets, as Zheng et al. (2023) argue, are tied to one scene and label their interactions without a system. Around a generic assembly box, the authors label each hand with actions that name the verb, the manipulated object, the target object and the tool. The dataset has 3,222 videos, 86.9 hours, with about 2 million boxes drawn by people, and benchmarks show tracking falling from 98.5\% MOTA with true boxes to about 20\% with detections. \textit{(why: the second medium rung. The paper has no explicit relation between two objects, so we derive one from the verb and its two objects.)}\par\smallskip
+
+
+\bigskip\noindent\textbf{GROUPING, 3 OPTIONS}\par\medskip
+
+
+\noindent Option A: by field\par
+
+\begin{itemize}
+\item Opening: none
+\item 2.1 Learning planning models from perception: asai, asai, asai, then silver, athalye, xi
+\item 2.2 Visual relations in images and video: lu, zellers, shang, huang
+\item 2.3 Real video with objects and relations: ji, yang, then goyal, materzynska, dreher, zheng
+\item 2.4 Measures for unnamed relations and learned models: 2.4.1 nwoye, johnson, gao. 2.4.2 stern, juba. 2.4.3 hewitt
+\item Close: none
+\end{itemize}
+
+\noindent Option B: by the questions of the framework\par
+
+\begin{itemize}
+\item Opening: none
+\item 2.1 The symbols under test: asai, asai, then athalye, xi
+\item 2.2 Do the learned symbols name relations?: 2.2.1 lu, shang, ji, yang, huang. 2.2.2 nwoye, johnson, gao
+\item 2.3 Do the learned symbols plan?: stern, silver, asai, juba
+\item 2.4 What does a score mean?: zellers, hewitt
+\item 2.5 The data for the test: goyal, materzynska, dreher, zheng
+\item Close: none
+\end{itemize}
+
+\noindent Option C: what the framework tests, then how it scores\par
+
+\begin{itemize}
+\item Opening: none
+\item 2.1.1 Learning planning symbols from perception: asai, asai, then silver, athalye, xi
+\item 2.1.2 Relations in images and video, and the datasets that label them: lu, shang, ji, yang, then goyal, materzynska, dreher, zheng, then huang
+\item 2.2.1 Scoring unnamed relations against named labels: nwoye, johnson, gao
+\item 2.2.2 Scoring learned planning models: stern, asai, juba
+\item 2.2.3 Reading a score against a control: zellers, hewitt
+\item Close: none
+\end{itemize}
+
+A = like the first try. B = most concept-centric but breaks the Latplan line ?? C = half on the measures, fits "evaluation framework". $\rightarrow$ C, with the parts of A inside (27/11)\par
+
+
+\bigskip\noindent\textbf{DRAFT 1, FIRST PASS 27/11 (C + A)}\par\medskip
+
 
 FOSAE learns first-order symbols for classical planning from images, and this
 thesis asks whether it can do so on real video. The work that the thesis draws
-on falls into two parts. Section~\ref{sec:rw-tests} covers what our evaluation
+on falls into two parts. Section~2.1 covers what our evaluation
 framework tests: methods that learn planning models from perception, the way
 computer vision defines relations between objects, and the real video datasets
-that label such relations. Section~\ref{sec:rw-scores} traces where the
+that label such relations. Section~2.2 covers where the
+measures of the framework come from, that is, how to score relations that have
+no names, how to judge a learned planning model, and how to read a score
+against a control.
+
+\subsection*{What the framework tests}
+
+\subsubsection*{Learning planning models from perception}
+
+The line of work behind FOSAE learns a planning model from raw images without
+human involvement. Latplan~\cite{asai2022latplan} encodes images as
+propositions with a discrete autoencoder, clusters transitions into actions,
+and compiles their constant effects into STRIPS, so that a classical planner
+such as Fast Downward can search the learned model. Its evaluation counts plans
+found, plans that stay valid after decoding, and optimal plans, within 10
+minutes and 8~GB, and on six synthetic image domains the best variant finds 254
+plans with blind search, 247 of them valid. The Cube-Space
+AutoEncoder~\cite{asai2020cubespace} makes the effect of each action
+independent of the state, which gives every action one fixed add and delete
+set and makes the learned model usable by PDDL heuristics. With blind search it
+finds mostly valid plans in five puzzle domains and mostly invalid ones in
+Hanoi, while the earlier AMA2 mostly fails. Both methods learn propositions, so
+a state has no objects and no relations.
+
+FOSAE~\cite{asai2019fosae} adds the objects. Each of its predicate units picks
+its arguments among object feature vectors with Gumbel-Softmax attention and
+passes them through a shared network that outputs booleans, and reconstruction
+is its only training signal. On a hand-coded 8-puzzle and a rendered
+Blocksworld, an oracle action model with blind search solves all 70 test
+instances, and the network needs about ten times fewer weights than the
+propositional autoencoder. The data of the whole line is synthetic, and the
+evaluation of FOSAE asks only whether a plan is found. Our thesis keeps FOSAE
+as it is and changes both: the input becomes real video, and the evaluation
+asks what the learned predicates mean as well as whether they plan.
+
+Recent methods reach readable symbols by adding supervision.
+Silver et al.~\cite{silver2023predicate} invent the predicates of bilevel
+planning from demonstrations and score candidate sets with a surrogate of
+planning time, so that a predicate is kept for how well it plans. In four
+simulated robot environments with object features, the learned predicates
+solve 96.8 to 100\% of the harder test tasks, as many as hand-designed ones,
+while a bisimulation objective solves none in Painting.
+Athalye et al.~\cite{athalye2026pixels} let a pretrained vision-language model
+propose and evaluate predicates on camera images and keep those whose PDDL
+operators plan best, which succeeds in 25 of 30 trials on two real robot tasks,
+against 16 for few-shot ViLa. Xi et al.~\cite{xi2026lifted} learn lifted action
+models from image sequences without observing the actions, and recover the
+true model up to renaming in all six synthetic settings, with the predicates
+and action signatures given and no planner run on the result. Each of these
+methods depends on given predicates, a language model or a simulator, and none
+of them scores its symbols against relation labels. FOSAE receives no
+predicates and no labels, so our framework has to name its predicates after
+training, which Section~2.2.1 discusses.
+
+Table~\ref{tab:d1a} sets these methods next to this thesis.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Methods that learn symbols for planning or relations from perception,
+next to this thesis.}
+\label{tab:d1a}\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}
+  >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & Input & Symbols & Supervision & Evaluation by planning & Evaluation against relation labels & Control \\
+\midrule
+Latplan~\cite{asai2022latplan} & synthetic images & propositions, ground & image transitions only & plans found, valid, optimal & none & none \\
+FOSAE~\cite{asai2019fosae} & synthetic object features & unnamed predicates over objects, ground & object features only & plans found & none & none \\
+Silver et al.~\cite{silver2023predicate} & simulated object features & typed predicates, lifted & demonstrations, goal predicates & tasks solved within 10~s & none & random predicates, manual predicates \\
+Athalye et al.~\cite{athalye2026pixels} & real and simulated images & predicates named by a vision-language model, lifted & vision-language model, named skills & share of new tasks solved & none & ViLa, ablations \\
+Xi et al.~\cite{xi2026lifted} & synthetic image sequences & given predicates, lifted & predicates, action signatures, start and end states & none & match to the true model after renaming & ablation of the repair step \\
+LASER~\cite{huang2025laser} & real video with boxes & named relations over time & captions through a language model & none & recall at K, F1 & model trained on true specifications \\
+This thesis & real video with boxes & unnamed predicates over object slots, ground & boxes of the dataset only & plans found and valid & triplet mAP, pair AP, name-free scores & random model, trivial baseline, ground truth \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Visual relations in images and video}
+
+Computer vision defines a visual relation as a subject, predicate and object
+triplet whose two objects are located in the image. Lu
+et al.~\cite{lu2016vrd} note that relationships far outnumber objects, so most
+relationship types have few examples, and they score objects and predicates
+with separate detectors and word2vec priors. On their VRD dataset of 5,000
+images they report recall instead of mAP, because mAP penalises true
+relationships that nobody labelled, and their model reaches 47.87 R@100 when
+the objects are given but 14.70 when it must also detect them. Shang
+et al.~\cite{shang2017vidvrd} move the task to video, where a triplet comes with
+the trajectories of its subject and object and can change over time. Their
+baseline, as the released code shows, relates trajectory proposals in short
+overlapping segments and links them, and on the 1,000 videos of
+ImageNet-VidVRD, with a match at a volume IoU of 0.5, it reaches 8.58 mAP, as
+later work reports~\cite{jiang2024vrdone}. Both tasks need named labels for
+training and for scoring. VidVRD is our hard rung and the source of our
+triplet mAP, and the gap between given and detected objects is the reason that
+our framework separates relation errors from detection errors with an oracle.
+
+The nearest attempt to learn relations without full labels uses language.
+LASER~\cite{huang2025laser} turns each video caption into a temporal logic
+specification with a language model, and a differentiable checker scores how
+well the predicted scene graphs satisfy it, which trains the perception model.
+On OpenPVSG and on Something-Something clips with PDDL conditions and
+Something-Else boxes, it nearly matches a model trained on the true
+specifications, with 0.73 against 0.74 F1. These are the clips, conditions and
+boxes of our easy rung, but LASER still names its predicates through text,
+while FOSAE receives none.
+
+\subsubsection*{Real video with objects and relations}
+
+Real video with relations between two located objects, labelled over time, is
+rare. Action Genome~\cite{ji2020actiongenome} reads actions as sequences of
+interactions between a person and objects, and labels five frames in each
+action interval of Charades videos, 1.7 million relations over 234,253 frames.
+Scene graph features raise action recognition from 42.5 to 44.3 mAP, or to
+60.3 with true graphs. PVSG~\cite{yang2023pvsg} replaces boxes with pixel mask
+tubes, because boxes describe non-rigid objects and background regions poorly,
+and labels 400 videos with 126 object and 57 relation classes, on which the
+best model reaches 3.88 R@20. We studied both and used neither: Action Genome
+labels only five frames per action interval and starts every relation at the
+one person, and PVSG grounds its objects in masks, while FOSAE takes boxes.
+
+The four datasets that we use differ in where their relations come from, and
+this difference orders them from easy to hard.
+Something-Something~\cite{goyal2017something} asks crowd workers to record
+short clips for caption templates such as ``Dropping [something] into
+[something]'', with objects that they choose, and gives no boxes. The
+Something-Else benchmark~\cite{materzynska2020somethingelse} adds 16.9 million
+boxes to 180,049 of these videos, together with a compositional split on which
+I3D falls from 61.7 to 46.8 top-1 accuracy. Neither labels relations, so our
+easy rung takes its relations from the PDDL domain of Migimatsu and
+Bohg~\cite{migimatsu2022grounding}. KIT Bimanual Actions~\cite{dreher2020kit}
+computes 15 spatial relations between detected 3D boxes with fixed rules, in
+540 RGB-D recordings of two-handed manipulation, and a graph network over
+these relations reaches a macro F1 of 0.63 for the action of each hand.
+HA-ViD~\cite{zheng2023havid} labels each hand in 3,222 assembly videos with
+actions that name the verb, the manipulated object, the target object and the
+tool, and adds about 2 million boxes drawn by people. Our rungs thus take
+their relations from planning conditions, from rules over boxes, from the
+objects of an action label and, in VidVRD, from human labels.
+
+\subsection*{How the framework scores}
+
+\subsubsection*{Unnamed relations against named labels}
+
+Every relation score above assumes that the predicted predicate has a name,
+and the predicates of FOSAE have none. One answer is to score the parts of a
+triplet apart. Nwoye and Padoy~\cite{nwoye2022splits} fix standard splits for
+surgical triplet datasets and release ivtmetrics, which computes average
+precision for the whole instrument, verb and target triplet and for each part,
+in each video and then averaged. Their best baseline reaches 29.4\% AP on the
+full triplet, while the instrument alone reaches about 89\%, so the parts show
+where the error lies. We take the pair AP from this library, which scores the
+object pair of a relation and ignores its name.
+
+The other answer is to give each learned predicate a name, a problem that
+unsupervised part-of-speech tagging met long before.
+Johnson~\cite{johnson2007em} maps each hidden state to its most frequent tag
+and shows the weakness of this many-to-one map: a flat model can put several
+states on the frequent tags and still score well, so EM with 50 states scores
+0.62 many-to-one but only 0.40 one-to-one. Gao and
+Johnson~\cite{gao2008bayesian} limit the weakness by fitting the map on one
+half of the corpus and scoring it on the other. We name the FOSAE predicates
+with this cross-validated map, as our supervisor proposed, and report the
+one-to-one map and scores without names next to it, because the same
+collapse onto frequent names can happen with our predicates.
+
+\subsubsection*{Learned planning models}
+
+Stern et al.~\cite{stern2025evaluating} state that learning planning models
+from observations has no standard metrics, and group the measures in use into
+syntactic similarity to a reference model, predictive power on test states,
+and problem solving in the real environment. On 20 symbolic domains the three
+families disagree, with a learner that reaches 0.97 syntactic precision and
+solves no problem, and the authors argue against syntactic metrics. Real video
+has no reference model, so we use the other two families: successor prediction
+for predictive power, and plans found and valid, as in Latplan, for problem
+solving.
+
+Successor prediction needs a rule that turns observed transitions into
+actions. The constant effects of the Cube-Space AutoEncoder~\cite{asai2020cubespace}
+give one rule, the union of the changes that an action shows. SAM
+learning~\cite{juba2021sam} gives a cautious one: it starts with every literal
+as a precondition and no effects, removes only the preconditions that an
+observation disproves and adds only the effects that it shows, which keeps the
+plans of the model safe. On twelve IPC domains SAM needs at most as many
+transitions as FAMA to recover the true model, usually a single trajectory. We
+apply both rules to the transitions of the FOSAE latents and report them with
+equal weight.
+
+\subsubsection*{A score against a control}
+
+A high score can come from the setup and not from the representation, and two
+fields have shown cases of this. Zellers et al.~\cite{zellers2018motifs}
+found that object labels decide most relation labels in Visual Genome, so a
+frequency baseline that picks the most common predicate for a pair of labels,
+without looking at the image, already beats earlier methods. Hewitt and
+Liang~\cite{hewitt2019probes} pair each probing task with a control task of
+random but fixed outputs for each word type, and find that MLP probes reach
+97.3\% on part-of-speech tags but also 93\% on the control. In both cases the
+score means little without a control that has the same outputs and cannot
+carry the property. We therefore report every measure next to a uniform random
+model and a trivial baseline, with the frequency prior as the baseline of the
+triplet mAP, and next to the ground truth as a ceiling.
+
+Read together, the rows of Table~\ref{tab:d1a} show the place of this
+thesis. The methods that plan from perception use synthetic data or receive
+predicates, and the work on real video names its relations through labels or
+language. This thesis tests an unsupervised first-order model on real video,
+and scores it both by planning and against relation labels, each time next to
+a control.
+
+
+\bigskip\noindent\textbf{SENTENCES (first pass a, after going through it again b)}\par\medskip
+
+
+\noindent 1-a\quad Latplan~\cite{asai2022latplan} encodes images as propositions with a discrete autoencoder, clusters transitions into actions, and compiles their constant effects into STRIPS, so that a classical planner such as Fast Downward can search the learned model.\par
+\noindent 1-b\quad Latplan~\cite{asai2018latplan}, in its journal version~\cite{asai2022latplan}, encodes images as propositions with a discrete autoencoder, clusters transitions into actions, and compiles their constant effects into STRIPS, so that a classical planner such as Fast Downward can search the learned model.\par\smallskip
+\noindent 2-a\quad Both methods learn propositions, so a state has no objects and no relations.\par
+\noindent 2-b\quad A state of Latplan is a set of propositions, with no objects and no relations.\par\smallskip
+\noindent 3-a\quad Each of its predicate units picks its arguments among object feature vectors with Gumbel-Softmax attention and passes them through a shared network that outputs booleans, and reconstruction is its only training signal.\par
+\noindent 3-b\quad Each of its predicate units picks its arguments among object feature vectors with Gumbel-Softmax attention and passes them through a shared network that outputs booleans, trained by reconstruction alone, and on a hand-coded 8-puzzle and a rendered Blocksworld an oracle action model with blind search solves all 70 test instances.\par\smallskip
+\noindent 4-a\quad Our thesis keeps FOSAE as it is and changes both: the input becomes real video, and the evaluation asks what the learned predicates mean as well as whether they plan.\par
+\noindent 4-b\quad This thesis keeps FOSAE as it is and changes both: the input becomes real video, and the evaluation asks what the learned predicates mean as well as whether they plan.\par\smallskip
+\noindent 5-a\quad Silver et al.~\cite{silver2023predicate} invent the predicates of bilevel planning from demonstrations and score candidate sets with a surrogate of planning time, so that a predicate is kept for how well it plans.\par
+\noindent 5-b\quad Silver et al.~\cite{silver2023predicate} invent the predicates of bilevel planning from demonstrations and score candidate sets with a surrogate of planning time, so that a predicate is kept for how well it plans, and in four simulated robot environments the learned predicates solve 96.8 to 100\% of the harder test tasks, as many as hand-designed ones.\par\smallskip
+\noindent 6-a\quad Each of these methods depends on given predicates, a language model or a simulator, and none of them scores its symbols against relation labels.\par
+\noindent 6-b\quad Each of these methods depends on given predicates, a language model or a simulator, and none of them scores its symbols against relation labels (Table~2.1).\par\smallskip
+\noindent 7-a\quad FOSAE receives no predicates and no labels, so our framework has to name its predicates after training, which Section~2.2.1 discusses.\par
+\noindent 7-b\quad FOSAE receives no predicates and no labels, so the framework has to name its predicates after training, which Section~2.2.1 discusses.\par\smallskip
+\noindent 8-a\quad Shang et al.~\cite{shang2017vidvrd} move the task to video, where a triplet comes with the trajectories of its subject and object and can change over time.\par
+\noindent 8-b\quad Shang et al.~\cite{shang2017vidvrd} move the task to video, where a triplet comes with the trajectories of its subject and object, and their baseline, as the released code shows, links the relations of short overlapping segments and reaches 8.58 mAP on the 1,000 videos of ImageNet-VidVRD at a volume IoU of 0.5, as later work reports~\cite{jiang2024vrdone}.\par\smallskip
+\noindent 9-a\quad VidVRD is our hard rung and the source of our triplet mAP, and the gap between given and detected objects is the reason that our framework separates relation errors from detection errors with an oracle.\par
+\noindent 9-b\quad From this line the framework takes the triplet mAP of VidVRD, its hard rung, and the separation of relation errors from detection errors, which it tests with an oracle.\par\smallskip
+\noindent 10-a\quad KIT Bimanual Actions~\cite{dreher2020kit} computes 15 spatial relations between detected 3D boxes with fixed rules, in 540 RGB-D recordings of two-handed manipulation, and a graph network over these relations reaches a macro F1 of 0.63 for the action of each hand.\par
+\noindent 10-b\quad KIT Bimanual Actions~\cite{dreher2020kit} computes 15 spatial relations between detected 3D boxes with fixed rules, in 540 RGB-D recordings of two-handed manipulation.\par\smallskip
+\noindent 11-a\quad HA-ViD~\cite{zheng2023havid} labels each hand in 3,222 assembly videos with actions that name the verb, the manipulated object, the target object and the tool, and adds about 2 million boxes drawn by people.\par
+\noindent 11-b\quad HA-ViD~\cite{zheng2023havid} labels each hand in 3,222 assembly videos with actions that name the verb, the manipulated object, the target object and the tool, and with about 2 million boxes drawn by people, so a relation follows from the two objects of an action.\par\smallskip
+\noindent 12-a\quad We take the pair AP from this library, which scores the object pair of a relation and ignores its name.\par
+\noindent 12-b\quad The pair AP of the framework comes from this library: it scores the object pair of a relation and ignores its name.\par\smallskip
+\noindent 13-a\quad Real video has no reference model, so we use the other two families: successor prediction for predictive power, and plans found and valid, as in Latplan, for problem solving.\par
+\noindent 13-b\quad Real video has no reference model, which leaves the other two families: successor prediction for predictive power, and plans found and valid, as in Latplan, for problem solving.\par\smallskip
+\noindent 14-a\quad We apply both rules to the transitions of the FOSAE latents and report them with equal weight.\par
+\noindent 14-b\quad The framework applies both rules to the transitions of the FOSAE latents, with equal weight.\par\smallskip
+\noindent 15-a\quad We therefore report every measure next to a uniform random model and a trivial baseline, with the frequency prior as the baseline of the triplet mAP, and next to the ground truth as a ceiling.\par
+\noindent 15-b\quad Every measure of the framework therefore stands next to a uniform random model and a trivial baseline, with the frequency prior as the baseline of the triplet mAP, and next to the ground truth as a ceiling.\par\smallskip
+\noindent 16-a\quad Its evaluation counts plans found, plans that stay valid after decoding, and optimal plans, within 10 minutes and 8~GB, and on six synthetic image domains the best variant finds 254 plans with blind search, 247 of them valid.\par
+\noindent 16-b\quad Its evaluation counts plans found, plans that stay valid after decoding, and optimal plans, within 10 minutes and 8~GB.\par\smallskip
+\noindent 17-a\quad A state of Latplan is a set of propositions, with no objects and no relations.\par
+\noindent 17-b\quad A state of Latplan, however, is only a set of propositions, with no objects and no relations.\par\smallskip
+\noindent 18-a\quad The Cube-Space AutoEncoder~\cite{asai2020cubespace} then makes the effect of each action independent of the state, so that every action has one fixed add and delete set and PDDL heuristics can use the model, and with blind search it finds mostly valid plans in five puzzle domains and mostly invalid ones in Hanoi.\par
+\noindent 18-b\quad A year later, the Cube-Space AutoEncoder~\cite{asai2020cubespace} made the effect of each action independent of the state, so that every action has one fixed add and delete set and PDDL heuristics can use the model.\par\smallskip
+\noindent 19-a\quad A high score can come from the setup and not from the representation, and two fields have shown cases of this.\par
+\noindent 19-b\quad A high score can come from the setup and not from the representation, as two fields found.\par\smallskip
+\noindent 20-a\quad Every measure of the framework therefore stands next to a uniform random model and a trivial baseline, with the frequency prior as the baseline of the triplet mAP, and next to the ground truth as a ceiling.\par
+\noindent 20-b\quad Every measure of the framework therefore stands next to a uniform random model and next to the ground truth as a ceiling, and next to a trivial baseline where the measure has one, such as the frequency prior for the triplet mAP.\par\smallskip
+
+
+\bigskip\noindent\textbf{DRAFT 1, 27/11 (fixed 29/11)}\par\medskip
+
+
+FOSAE learns first-order symbols for classical planning from images, and this
+thesis asks whether it can do so on real video. The work that the thesis draws
+on falls into two parts. Section~2.1 covers what our evaluation
+framework tests: methods that learn planning models from perception, the way
+computer vision defines relations between objects, and the real video datasets
+that label such relations. Section~2.2 traces where the
 measures of the framework come from: scores for relations without names,
 measures for learned planning models, and the controls that a score needs
 before it means anything.
 
-\subsection{What the framework tests}
-\label{sec:rw-tests}
+\subsection*{What the framework tests}
 
-\subsubsection{Learning planning models from perception}
-\label{sec:rw-planning}
+\subsubsection*{Learning planning models from perception}
 
 The line of work behind FOSAE learns a planning model from raw images without
 human involvement. Latplan~\cite{asai2018latplan}, in its journal
@@ -68,17 +538,16 @@ true model up to renaming in all six synthetic settings, with the predicates
 and action signatures given and no planner run on the result. Each of these
 methods depends on given predicates, a language model or a simulator, and none
 of them scores its symbols against relation labels
-(Table~\ref{tab:rw-methods}). FOSAE receives no predicates and no labels, so
+(Table~\ref{tab:d1}). FOSAE receives no predicates and no labels, so
 the framework has to name its predicates after training, which
-Section~\ref{sec:rw-unnamed} discusses.
+Section~2.2.1 discusses.
 
 \begin{table}[ht]
 \centering
 \scriptsize
 \caption{Methods that learn symbols for planning or relations from perception,
 next to this thesis.}
-\label{tab:rw-methods}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}
+\label{tab:d1}\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}
   >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X
   >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X
   >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
@@ -96,8 +565,7 @@ This thesis & real video with boxes & unnamed predicates over object slots, grou
 \end{tabularx}
 \end{table}
 
-\subsubsection{Visual relations in images and video}
-\label{sec:rw-vrd}
+\subsubsection*{Visual relations in images and video}
 
 Computer vision defines a visual relation as a subject, predicate and object
 triplet whose two objects are located in the image. Lu
@@ -126,8 +594,7 @@ specifications, with 0.73 against 0.74 F1. These are the clips, conditions and
 boxes of our easy rung, but LASER still names its predicates through text,
 while FOSAE receives none.
 
-\subsubsection{Real video with objects and relations}
-\label{sec:rw-data}
+\subsubsection*{Real video with objects and relations}
 
 Real video with relations between two located objects, labelled over time, is
 rare. Action Genome~\cite{ji2020actiongenome} reads actions as sequences of
@@ -157,11 +624,9 @@ tool, and with about 2 million boxes drawn by people, so a relation follows
 from the two objects of an action. In VidVRD, finally, people label the
 relations themselves.
 
-\subsection{How the framework scores}
-\label{sec:rw-scores}
+\subsection*{How the framework scores}
 
-\subsubsection{Unnamed relations against named labels}
-\label{sec:rw-unnamed}
+\subsubsection*{Unnamed relations against named labels}
 
 Every relation score above assumes that the predicted predicate has a name,
 and the predicates of FOSAE have none. One answer is to score the parts of a
@@ -185,8 +650,7 @@ with this cross-validated map, as our supervisor proposed, and report the
 one-to-one map and scores without names next to it, because the same
 collapse onto frequent names can happen with our predicates.
 
-\subsubsection{Learned planning models}
-\label{sec:rw-plan-measures}
+\subsubsection*{Learned planning models}
 
 Stern et al.~\cite{stern2025evaluating} state that learning planning models
 from observations has no standard metrics, and group the measures in use into
@@ -209,8 +673,7 @@ transitions as FAMA to recover the true model, usually a single trajectory. The
 framework applies both rules to the transitions of the FOSAE latents, with
 equal weight.
 
-\subsubsection{A score against a control}
-\label{sec:rw-controls}
+\subsubsection*{A score against a control}
 
 A high score can come from the setup and not from the representation, as two
 fields found. Zellers et al.~\cite{zellers2018motifs}
@@ -226,7 +689,123 @@ uniform random model and next to the ground truth as a ceiling, and next to a
 trivial baseline where the measure has one, such as the frequency prior for the
 triplet mAP.
 
-\section*{Draft 2 (29/11), short version}
+
+\bigskip\noindent\textbf{DRAFT 2, FIRST PASS 29/11 (short, max 2 pages as asked)}\par\medskip
+
+
+\paragraph{Learning planning models from images.}
+FOSAE~\cite{asai2019fosae} comes from the Latplan line of work, which learns a
+classical planning model from raw images with no human input
+\cite{asai2018latplan,asai2022latplan}. Latplan encodes each image as a set of
+propositions with a discrete autoencoder and turns the observed transitions into
+STRIPS actions, so that an off-the-shelf planner can search the learned model.
+FOSAE adds objects: each predicate unit picks its arguments among object feature
+vectors and outputs booleans, and the network is trained by reconstruction
+alone. The Cube-Space AutoEncoder~\cite{asai2020cubespace} later made the
+effect of each action independent of the state, so that standard heuristics can
+use the model. The whole line was tested only on synthetic domains such as the
+8-puzzle and a rendered Blocksworld, and FOSAE was evaluated only on whether a
+plan is found. More recent methods get readable symbols by adding supervision.
+Silver et al.~\cite{silver2023predicate} invent predicates from demonstrations
+in simulated robot tasks and keep the ones that plan well, Athalye
+et al.~\cite{athalye2026pixels} let a vision-language model propose the
+predicates on real camera images, and Xi et al.~\cite{xi2026lifted} learn
+lifted action models from synthetic image sequences when the predicates and
+action signatures are given. None of them checks its symbols against labelled
+relations in real data. FOSAE gets no predicates and no labels at all, so we
+have to name its predicates after training.
+
+\paragraph{Visual relations and video datasets.}
+In computer vision a visual relation is a (subject, predicate, object) triplet
+whose two objects are located in the image. Lu et al.~\cite{lu2016vrd} defined
+the task on images, and their model reaches 47.87 R@100 when the objects are
+given but only 14.70 when it has to detect them as well. Shang
+et al.~\cite{shang2017vidvrd} moved the task to video, where each triplet also
+carries the trajectories of its two objects, and ImageNet-VidVRD is scored with
+triplet mAP. Both need named labels, for training and for scoring. The closest
+attempt to work without full labels is LASER~\cite{huang2025laser}, which
+trains a perception model from video captions that a language model turns into
+temporal logic specifications. It is evaluated, among others, on
+Something-Something clips with Something-Else boxes, which is the data of our
+easiest dataset, but it still names its predicates through text. Real video
+with labelled relations between two located objects is rare. Action
+Genome~\cite{ji2020actiongenome} labels only relations between a person and
+objects, on five frames per action, and PVSG~\cite{yang2023pvsg} uses pixel
+masks instead of boxes, so we use neither. The four datasets that we use differ
+in where their relations come from, and this is also how we order them from
+easy to hard. Something-Something~\cite{goyal2017something} with the boxes of
+Something-Else~\cite{materzynska2020somethingelse} has no relation labels, so
+we take the relations from the PDDL domain of Migimatsu and
+Bohg~\cite{migimatsu2022grounding}. KIT Bimanual Actions~\cite{dreher2020kit}
+computes spatial relations between 3D boxes with fixed rules, HA-ViD
+\cite{zheng2023havid} labels actions from which a relation between two objects
+follows, and in VidVRD people label the relations directly.
+
+\paragraph{Scoring predicates that have no names.}
+All of these scores assume that a predicted predicate has a name, and the
+predicates of FOSAE have none. One option is to score the parts of a triplet
+separately, as the ivtmetrics library of Nwoye and Padoy~\cite{nwoye2022splits}
+does for surgical triplets. Our pair AP comes from there and ignores the
+predicate. The other option is to map each learned predicate to a name, a
+problem that unsupervised part-of-speech tagging met long before.
+Johnson~\cite{johnson2007em} showed that mapping each hidden state to its most
+frequent tag rewards models that put many states on the frequent tags (EM with
+50 states scores 0.62 many-to-one but 0.40 one-to-one), and Gao and
+Johnson~\cite{gao2008bayesian} limited this by fitting the map on one half of
+the data and scoring it on the other. We name the FOSAE predicates with this
+cross-validated map, as our supervisor proposed, and also report the one-to-one
+map and scores that need no names.
+
+\paragraph{Scoring learned planning models.}
+Stern et al.~\cite{stern2025evaluating} note that learned planning models have
+no standard metrics, and group the ones in use into syntactic similarity to a
+reference model, predictive power and problem solving. On 20 domains these can
+disagree badly, with a learner that reaches 0.97 syntactic precision and solves
+no problem. Real video has no reference model, so we keep the other two:
+successor prediction, and plans found and valid as in Latplan. Successor
+prediction needs a rule that turns observed transitions into actions, and we
+use two. The first takes the union of the changes that an action shows, after
+the constant effects of Cube-Space. The second is the cautious rule of SAM
+learning~\cite{juba2021sam}, which drops a precondition only when an
+observation disproves it and adds an effect only when one shows it, so the
+plans of the model stay safe.
+
+\paragraph{Reading a score against a control.}
+A high score can also come from the setup and not from the representation.
+Zellers et al.~\cite{zellers2018motifs} found that in Visual Genome a frequency
+baseline, which picks the most common predicate for a pair of object labels
+without looking at the image, already beats earlier relation models. Hewitt and
+Liang~\cite{hewitt2019probes} found that probes reach 93\% on a control task
+with random but fixed labels for each word type, close to their 97.3\% on real
+part-of-speech tags. For this reason every score of our framework is reported
+next to a uniform random model and the ground truth, and next to a trivial
+baseline where the measure has one, such as the frequency prior for triplet
+mAP.
+
+
+\bigskip\noindent\textbf{SENTENCES}\par\medskip
+
+
+\noindent 1-a\quad FOSAE adds objects: each predicate unit picks its arguments among object feature vectors and outputs booleans, and the network is trained by reconstruction alone.\par
+\noindent 1-b\quad FOSAE adds objects: each predicate unit picks its arguments among object feature vectors and outputs booleans, and the network learns from reconstruction alone.\par\smallskip
+\noindent 2-a\quad The whole line was tested only on synthetic domains such as the 8-puzzle and a rendered Blocksworld, and FOSAE was evaluated only on whether a plan is found.\par
+\noindent 2-b\quad The whole line uses only synthetic domains, such as the 8-puzzle and a rendered Blocksworld, and the FOSAE paper only checks whether a plan is found.\par\smallskip
+\noindent 3-a\quad Silver et al.~\cite{silver2023predicate} invent predicates from demonstrations in simulated robot tasks and keep the ones that plan well, Athalye et al.~\cite{athalye2026pixels} let a vision-language model propose the predicates on real camera images, and Xi et al.~\cite{xi2026lifted} learn lifted action models from synthetic image sequences when the predicates and action signatures are given.\par
+\noindent 3-b\quad Xi et al.~\cite{xi2026lifted} learn lifted action models from synthetic image sequences, but only when the predicates and action signatures are given.\par\smallskip
+\noindent 4-a\quad FOSAE gets no predicates and no labels at all, so we have to name its predicates after training.\par
+\noindent 4-b\quad FOSAE gets no predicates and no labels, so we have to name its predicates after training.\par\smallskip
+\noindent 5-a\quad Shang et al.~\cite{shang2017vidvrd} moved the task to video, where each triplet also carries the trajectories of its two objects, and ImageNet-VidVRD is scored with triplet mAP.\par
+\noindent 5-b\quad Shang et al.~\cite{shang2017vidvrd} moved the task to video, where each triplet also carries the trajectories of its two objects, and their ImageNet-VidVRD benchmark scores it with triplet mAP.\par\smallskip
+\noindent 6-a\quad It is evaluated, among others, on Something-Something clips with Something-Else boxes, which is the data of our easiest dataset, but it still names its predicates through text.\par
+\noindent 6-b\quad Among its benchmarks are Something-Something clips with Something-Else boxes, the same data as our easiest dataset, but LASER still names its predicates through text.\par\smallskip
+\noindent 7-a\quad KIT Bimanual Actions~\cite{dreher2020kit} computes spatial relations between 3D boxes with fixed rules, HA-ViD \cite{zheng2023havid} labels actions from which a relation between two objects follows, and in VidVRD people label the relations directly.\par
+\noindent 7-b\quad KIT Bimanual Actions~\cite{dreher2020kit} computes spatial relations between 3D boxes with fixed rules.\par\smallskip
+\noindent 8-a\quad For this reason every score of our framework is reported next to a uniform random model and the ground truth, and next to a trivial baseline where the measure has one, such as the frequency prior for triplet mAP.\par
+\noindent 8-b\quad For this reason we report every score of our framework next to a uniform random model and the ground truth, and next to a trivial baseline where the measure has one, such as the frequency prior for triplet mAP.\par\smallskip
+
+
+\bigskip\noindent\textbf{DRAFT 2, 29/11}\par\medskip
+
 
 \paragraph{Learning planning models from images.}
 FOSAE~\cite{asai2019fosae} comes from the Latplan line of work, which learns a
