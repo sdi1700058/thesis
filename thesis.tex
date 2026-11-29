@@ -1,0 +1,179 @@
+% Thesis of Panagiotis Kotsarinis, Department of Informatics and
+% Telecommunications, National and Kapodistrian University of Athens.
+% Class: dithesis.cls (github.com/errikos/dithesis), layout of
+% github.com/errikos/bsc-thesis. Compile with XeLaTeX.
+\documentclass{dithesis}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{2}
+\hypersetup{unicode=true, colorlinks=true, linkcolor=black, citecolor=black,
+  filecolor=black, urlcolor=black,
+  pdftitle={Plannable Visual Relationship Detection on Real-World Video: An Evaluation Framework for FOSAE},
+  pdfauthor={Panagiotis Kotsarinis}}
+
+% English pages only for now (the Greek front page, committee page and
+% abstract of the class are left out).
+\makeatletter
+\renewcommand{\frontmatter}{%
+  \pagestyle{empty}
+  \englishfrontpagetrue\@frontpage
+  \englishcommitteepagetrue\@committeepage
+  \@absEn
+  \addtocontents{toc}{\protect{\pdfbookmark[0]{CONTENTS}{toc}}}
+  \tableofcontents
+  \clearpage
+  \thispagestyle{empty}
+}
+\makeatother
+
+\authorFirstEn{Panagiotis}
+\authorFirstAbrEn{P.}
+\authorMiddleEn{Z.}
+\authorLastEn{Kotsarinis}
+\authorSn{1115201700058}
+
+\titleEn{Plannable Visual Relationship Detection on Real-World Video:
+  An Evaluation Framework for FOSAE}
+\dateEn{DECEMBER 2026}
+\supervisorEn{Panos Rondogiannis}{Professor}
+
+\abstractEn{This thesis examines whether FOSAE, a neural network that learns
+first-order predicates over objects without supervision and hands them to a
+classical planner, can be used for plannable visual relationship detection on
+real video. The original work tests FOSAE only on synthetic puzzle and Blocksworld images. We bring
+four real video datasets into one format and order them from datasets whose
+relations follow clear rules to general video: Something-Else, KIT Bimanual
+Actions, HA-ViD and ImageNet-VidVRD. The main part of the work is an
+evaluation framework in two stages. The first stage asks whether the learned
+predicates correspond to the true relations, with triplet mAP, pair AP and
+scores that need no predicate names. The second stage asks whether the
+learned states support planning, with plans found and valid and with
+successor prediction. Every measure is reported next to a random model and
+the ground truth, and next to a trivial baseline where one exists.}
+
+\subjectAreaEn{Artificial Intelligence}
+\keywordsEn{neuro-symbolic learning, visual relationship detection, classical planning, evaluation, video}
+
+\begin{document}
+
+\frontmatter
+\mainmatter
+
+% \chapter{INTRODUCTION}
+
+% \chapter{BACKGROUND}
+
+\chapter{RELATED WORK}
+\label{ch:related}
+
+\paragraph{Learning planning models from images.}
+FOSAE~\cite{asai2019fosae} comes from the Latplan line of work, which learns a
+classical planning model from raw images with no human input
+\cite{asai2018latplan,asai2022latplan}. Latplan encodes each image as a set of
+propositions with a discrete autoencoder and turns the observed transitions into
+STRIPS actions, so that an off-the-shelf planner can search the learned model.
+FOSAE adds objects: each predicate unit picks its arguments among object feature
+vectors and outputs booleans, and the network is trained by reconstruction
+alone. The Cube-Space AutoEncoder~\cite{asai2020cubespace} later made the
+effect of each action independent of the state, so that standard heuristics can
+use the model. The whole line was tested only on synthetic domains such as the
+8-puzzle and a rendered Blocksworld, and FOSAE was evaluated only on whether a
+plan is found. More recent methods get readable symbols by adding supervision.
+Silver et al.~\cite{silver2023predicate} invent predicates from demonstrations
+in simulated robot tasks and keep the ones that plan well, Athalye
+et al.~\cite{athalye2026pixels} let a vision-language model propose the
+predicates on real camera images, and Xi et al.~\cite{xi2026lifted} learn
+lifted action models from synthetic image sequences when the predicates and
+action signatures are given. None of them checks its symbols against labelled
+relations in real data. FOSAE gets no predicates and no labels at all, so we
+have to name its predicates after training.
+
+\paragraph{Visual relations and video datasets.}
+In computer vision a visual relation is a (subject, predicate, object) triplet
+whose two objects are located in the image. Lu et al.~\cite{lu2016vrd} defined
+the task on images, and their model reaches 47.87 R@100 when the objects are
+given but only 14.70 when it has to detect them as well. Shang
+et al.~\cite{shang2017vidvrd} moved the task to video, where each triplet also
+carries the trajectories of its two objects, and ImageNet-VidVRD is scored with
+triplet mAP. Both need named labels, for training and for scoring. The closest
+attempt to work without full labels is LASER~\cite{huang2025laser}, which
+trains a perception model from video captions that a language model turns into
+temporal logic specifications. It is evaluated, among others, on
+Something-Something clips with Something-Else boxes, which is the data of our
+easiest dataset, but it still names its predicates through text. Real video
+with labelled relations between two located objects is rare. Action
+Genome~\cite{ji2020actiongenome} labels only relations between a person and
+objects, on five frames per action, and PVSG~\cite{yang2023pvsg} uses pixel
+masks instead of boxes, so we use neither. The four datasets that we use differ
+in where their relations come from, and this is also how we order them from
+easy to hard. Something-Something~\cite{goyal2017something} with the boxes of
+Something-Else~\cite{materzynska2020somethingelse} has no relation labels, so
+we take the relations from the PDDL domain of Migimatsu and
+Bohg~\cite{migimatsu2022grounding}. KIT Bimanual Actions~\cite{dreher2020kit}
+computes spatial relations between 3D boxes with fixed rules, HA-ViD
+\cite{zheng2023havid} labels actions from which a relation between two objects
+follows, and in VidVRD people label the relations directly.
+
+\paragraph{Scoring predicates that have no names.}
+All of these scores assume that a predicted predicate has a name, and the
+predicates of FOSAE have none. One option is to score the parts of a triplet
+separately, as the ivtmetrics library of Nwoye and Padoy~\cite{nwoye2022splits}
+does for surgical triplets. Our pair AP comes from there and ignores the
+predicate. The other option is to map each learned predicate to a name, a
+problem that unsupervised part-of-speech tagging met long before.
+Johnson~\cite{johnson2007em} showed that mapping each hidden state to its most
+frequent tag rewards models that put many states on the frequent tags (EM with
+50 states scores 0.62 many-to-one but 0.40 one-to-one), and Gao and
+Johnson~\cite{gao2008bayesian} limited this by fitting the map on one half of
+the data and scoring it on the other. We name the FOSAE predicates with this
+cross-validated map, as our supervisor proposed, and also report the one-to-one
+map and scores that need no names.
+
+\paragraph{Scoring learned planning models.}
+Stern et al.~\cite{stern2025evaluating} note that learned planning models have
+no standard metrics, and group the ones in use into syntactic similarity to a
+reference model, predictive power and problem solving. On 20 domains these can
+disagree badly, with a learner that reaches 0.97 syntactic precision and solves
+no problem. Real video has no reference model, so we keep the other two:
+successor prediction, and plans found and valid as in Latplan. Successor
+prediction needs a rule that turns observed transitions into actions, and we
+use two. The first takes the union of the changes that an action shows, after
+the constant effects of Cube-Space. The second is the cautious rule of SAM
+learning~\cite{juba2021sam}, which drops a precondition only when an
+observation disproves it and adds an effect only when one shows it, so the
+plans of the model stay safe.
+
+\paragraph{Reading a score against a control.}
+A high score can also come from the setup and not from the representation.
+Zellers et al.~\cite{zellers2018motifs} found that in Visual Genome a frequency
+baseline, which picks the most common predicate for a pair of object labels
+without looking at the image, already beats earlier relation models. Hewitt and
+Liang~\cite{hewitt2019probes} found that probes reach 93\% on a control task
+with random but fixed labels for each word type, close to their 97.3\% on real
+part-of-speech tags. For this reason every score of our framework is reported
+next to a uniform random model and the ground truth, and next to a trivial
+baseline where the measure has one, such as the frequency prior for triplet
+mAP.
+
+% \chapter{THE EVALUATION FRAMEWORK}
+
+% \chapter{DATASETS}
+
+% \chapter{EXPERIMENTS AND RESULTS}
+
+% \chapter{CONCLUSIONS AND FUTURE WORK}
+
+\backmatter
+\renewcommand{\bibname}{REFERENCES}
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{REFERENCES}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
