@@ -13,7 +13,7 @@ for f in Arial "Arial Bold" "Arial Italic" "Arial Bold Italic"; do
 done
 
 mkdir -p build pdf
-for doc in thesis related-work outline; do
+for doc in thesis introduction methodology related-work outline; do
   latexmk -interaction=nonstopmode -halt-on-error "$doc.tex" >"build/$doc-latexmk.log" 2>&1 \
     || { tail -30 "build/$doc-latexmk.log"; exit 1; }
   command grep -E "Warning: Citation|undefined" "build/$doc.log" | sort -u || true
@@ -31,6 +31,6 @@ if [ -x "$pdftoppm" ] && [ -x "$pdftotext" ]; then
 fi
 
 rm -f build/thesis.zip
-zip -q -r -X build/thesis.zip thesis.tex related-work.tex outline.tex refs.bib \
+zip -q -r -X build/thesis.zip thesis.tex introduction.tex methodology.tex related-work.tex outline.tex refs.bib \
   dithesis.cls latexmkrc emblems dependencies LICENSE-dithesis
 echo "packed: build/thesis.zip"

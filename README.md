@@ -11,6 +11,8 @@ An Evaluation Framework for FOSAE*
 ## PDFs
 
 - [thesis.pdf](pdf/thesis.pdf): the thesis so far
+- [introduction.pdf](pdf/introduction.pdf): drafts of the introduction
+- [methodology.pdf](pdf/methodology.pdf): drafts of the methodology
 - [related-work.pdf](pdf/related-work.pdf): all drafts of the related work
 - [outline.pdf](pdf/outline.pdf): outline options
 
@@ -20,6 +22,8 @@ An Evaluation Framework for FOSAE*
 ## Files
 
 - `thesis.tex`: the thesis, with the chosen drafts copied in
+- `introduction.tex`: the drafts of the introduction chapter
+- `methodology.tex`: the drafts of the methodology chapter
 - `related-work.tex`: the drafts of the related work chapter
 - `outline.tex`: possible outlines of the thesis
 - `refs.bib`: references
@@ -28,5 +32,5 @@ An Evaluation Framework for FOSAE*
   `LICENSE-dithesis`), set up as in
   [errikos/bsc-thesis](https://github.com/errikos/bsc-thesis)
 
-Compile with XeLaTeX. `./build.sh` runs latexmk for the three documents and
+Compile with XeLaTeX. `./build.sh` runs latexmk for every document and
 copies the PDFs to `pdf/`.

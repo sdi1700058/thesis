@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Arial}[Path=dependencies/arial/fonts/, Extension=.ttf,
+  UprightFont=*, BoldFont=* Bold, ItalicFont=* Italic, BoldItalicFont=* Bold Italic]
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+\begin{document}
+
+\noindent\textbf{WHAT THE INTRO HAS TO ANSWER 12/12}\par\medskip
+
+what is the question? why does anyone care? why is it not already answered?\par
+what did I actually build, and what is new in it?\par
+what came out of it?\par
+where is each part of the thesis?\par
+?? how much FOSAE goes here and how much waits for background\par
+?? the supervisor said related work max 2 pages, nothing said about the intro, keep it 3-4\par
+
+\bigskip
+\noindent\textbf{OUTLINE 1 12/12 (problem first)}\par\medskip
+
+1.) what is the problem?\par
+\quad 1.1) what is visual relationship detection?\par
+\quad 1.2) what does plannable mean?\par
+\quad 1.3) what is FOSAE and what did its paper show?\par
+\quad 1.4) why video and not single images?\par
+2.) why is it hard?\par
+\quad 2.1) FOSAE never sees a relation label\par
+\quad 2.2) its predicates come out with no names\par
+\quad 2.3) a planner needs states whose changes behave like actions, and not only states that look right\par
+\quad 2.4) real video has no reference model to compare against\par
+3.) what do we do about it?\par
+\quad 3.1) four real video datasets in one format\par
+\quad 3.2) an evaluation framework in two stages\par
+\quad 3.3) every number against a random model and the ground truth\par
+4.) what comes out?\par
+\quad 4.1) ?? the headline numbers, fill in at the end\par
+\quad 4.2) where the ladder shows and where it does not\par
+5.) map of the thesis\par
+
+\medskip
+sentences:\par
+1.) A visual relation is a triplet of a subject, a predicate and an object, with both objects located in the frame.\par
+1.1) The task comes from computer vision, where models are trained on named labels and scored against them.\par
+1.2) Plannable means that a classical planner can take the states and search for a plan between them.\par
+1.3) FOSAE learns first-order predicates over objects and trains on reconstruction alone, but its paper only works on synthetic puzzle and Blocksworld images.\par
+1.4) Video gives many frames of the same world, and the actions come from the change between two consecutive frames.\par
+2.) The problem is that nothing in FOSAE connects its bits to the relations a person would name.\par
+2.1) Training uses no relation label at all, so the predicates are whatever reconstruction needs.\par
+2.2) A learned predicate is a number, so a score that compares names needs a map from numbers to names first.\par
+2.3) ?? say here that a good reconstruction can still give a useless action model (Cube-Space, determinism)\par
+2.4) On real video there is no hand-written domain to compare the learned one with. ?? not true of Something-Else, its relations come out of the twentybn PDDL domain. say "no reference action model for the clips" instead?\par
+3.) So the work is an evaluation framework. ?? and it adds no new model, say that in one clause somewhere\par
+3.1) Three converters bring Something-Else, KIT Bimanual Actions and HA-ViD into the VidVRD JSON format, which VidVRD itself already uses, and one slot rule covers all four.\par
+3.2) Stage one asks whether the predicates carry the true relations, stage two asks whether a planner can use the states.\par
+3.3) Each measure runs, where it applies, on FOSAE, on a uniform random model, on two ground-truth random baselines and on the oracle.\par
+4.) ?? results\par
+5.) Chapter 2 background, 3 related work, 4 the framework, 5 the datasets, 6 the results, 7 conclusions.\par
+
+\bigskip
+\noindent\textbf{OUTLINE 2 12/12 (gap in the literature first)}\par\medskip
+
+1.) two fields that do not meet\par
+\quad 1.1) planning from images: Latplan, FOSAE, Cube-Space, all synthetic\par
+\quad 1.2) visual relation detection: real video, but every method needs names\par
+\quad 1.3) what is missing in between\par
+2.) the question that falls in the gap\par
+\quad 2.1) can FOSAE do this on real video?\par
+\quad 2.2) the hypothesis: clearer rules in the world, better relations\par
+3.) what has to exist before the question can be answered\par
+\quad 3.1) one data format for four datasets\par
+\quad 3.2) scores for predicates with no names\par
+\quad 3.3) controls, because a high score can come from the setup\par
+4.) contributions, as a list\par
+5.) map of the thesis\par
+
+\medskip
+sentences:\par
+1.1) The Latplan line learns a planning model straight from images, and every one of its papers stays on synthetic domains.\par
+1.2) Video relation detection works on real data, but both its training and its scoring need named labels.\par
+1.3) Nobody checks unsupervised symbols against labelled relations in real video. ?? is that too strong a claim, check related work again\par
+2.1) The root question of the thesis is whether FOSAE can do plannable visual relationship detection on real world data.\par
+2.2) My hypothesis is that the model learns better when its world has clear rules, so the four datasets go in that order.\par
+3.1) Four datasets with four different kinds of annotation have to end up as the same JSON and the same slots.\par
+3.2) The literature scores triplets by name, so for FOSAE we need a naming step and also scores that use no name at all.\par
+3.3) Zellers showed a frequency baseline beating relation models, and Hewitt and Liang showed probes passing a control task, so every score needs a control beside it.\par
+4.) ?? write the contributions as 3 bullets or as a paragraph? bullets look like a paper, the template has no rule\par
+5.) as in outline 1\par
+
+\bigskip
+\noindent\textbf{OUTLINE 3 12/12 (question and hypothesis first, framework as the contribution)}\par\medskip
+
+1.) the question\par
+\quad 1.1) what exactly is being asked?\par
+\quad 1.2) why is it worth asking?\par
+2.) the hypothesis\par
+\quad 2.1) what does the ladder mean?\par
+\quad 2.2) how would it show in the numbers?\par
+3.) what makes the question hard to answer\par
+\quad 3.1) no labels in training, no names in the output\par
+\quad 3.2) two different things to measure, relations and planning\par
+4.) the answer of the thesis: the framework\par
+\quad 4.1) the two stages\par
+\quad 4.2) the controls\par
+\quad 4.3) the four datasets\par
+5.) what the results say\par
+6.) map of the thesis\par
+
+\medskip
+sentences:\par
+1.1) The question is whether a network that invents its own predicates, with no supervision, produces relations that are both true and usable by a planner, on real video.\par
+1.2) If it works, a planner gets a symbolic model of a real scene without anybody writing a domain for it.\par
+2.1) The ladder orders the four datasets by how strictly their relations follow rules, from a PDDL domain to free human annotation.\par
+2.2) If the hypothesis holds, the scores fall as we climb the ladder. ?? and if they are all near zero the ladder says nothing, say that too\par
+3.1) The predicates are nameless, so half of the framework is about how to compare them with labelled relations.\par
+3.2) A relation score and a planning score answer different questions, and a model can pass one and fail the other.\par
+4.1) Stage one scores the relations, stage two scores the plans. ?? supervisors asked for exactly this split on 15/09\par
+4.2) Every score runs with a random model and the ground truth beside it, and with a trivial baseline where one exists.\par
+4.3) Something-Else, KIT, HA-ViD and VidVRD, in one format, with the same slot rule and the same task sampler. ?? KIT and HA-ViD are both "medium" in my own notes, so the middle of the ladder is two rungs wide\par
+5.) ?? fill from final-results/main\_table.md once the search finishes\par
+6.) as in outline 1\par
+
+\bigskip
+$\rightarrow$ 3, with 1.4 of outline 1 (why video) kept inside 1.2, and the contributions list of outline 2 at the end of 4 (12/12)\par
+
+\bigskip
+\noindent\textbf{ROUGH SENTENCES 12/12}\par\medskip
+
+A relation is subject-predicate-object with both objects boxed in the frame, and detecting them in video is a known task with known scores.\par
+What is not known is whether a model that never sees a label can produce them anyway.\par
+FOSAE is built for that: it reads a frame as a few object slots, each predicate unit picks a slot for each of its two arguments, and then answers twenty true-or-false predicates, trained only to rebuild the frame.\par
+The paper tests it on the 8-puzzle and on rendered Blocksworld, and it checks one thing, that a plan is found.\par
+Real video is a different world: boxes move, objects leave, the rules are not written anywhere.\par
+We work on video and not on single images because the frames of one clip are states of the same world, and the planner takes its actions from the change between two frames.\par
+My hypothesis / the hypothesis of the thesis is that the model learns better when its world has clear rules.\par
+So the four datasets are ordered: Something-Else, where the relations come from a PDDL domain, then KIT, where fixed rules compute them from 3D boxes, then HA-ViD, where an action label implies one relation, then VidVRD, where people annotate freely.\par
+?? is Something-Else really easier than KIT? the rules are cleaner but the labels are thin, 340 relation instances over 234 clips and only on two frames of each. say the caveat somewhere\par
+The hard part is that a FOSAE predicate has no name.\par
+Triplet mAP, Recall@K: every triplet score in the relation literature compares a name with a name.\par
+So either we give the predicates names, or we score what is left when the name is removed, and we do both.\par
+The second hard part is that a good reconstruction does not promise a good action model, so planning is a separate stage with its own measures.\par
+The third is that a number alone proves nothing: a frequency prior beat relation models on Visual Genome, and probes pass control tasks with random labels.\par
+That is why every number in this thesis sits next to a random model, next to the ground truth, and next to a trivial baseline where the measure has one.\par
+The thesis therefore is an evaluation framework ?? "the contribution of this thesis is the evaluation framework itself" is the line I keep coming back to\par
+We convert four datasets into one format, we train FOSAE on each of them, and we score the states twice, once as relations and once as plans.\par
+
+\bigskip
+\noindent\textbf{SENTENCES, SECOND PASS 12/12}\par\medskip
+
+1-a A visual relation is a triplet of a subject, a predicate and an object, where both objects are located in the frame.\par
+1-b A visual relation names what one object does to another, and it locates both of them in the frame.\par
+1-c Visual relationship detection asks a model for triplets of a subject, a predicate and an object, with a box for each object.\par
+\smallskip
+2-a Every method for this task learns from named labels and is scored against named labels.\par
+2-b The methods of this field learn from named labels, and the scores compare the predicted name with the true one.\par
+\smallskip
+3-a FOSAE learns first-order predicates over objects without any supervision, and gives a classical planner a state it can search.\par
+3-b FOSAE reads a frame as a small set of object slots, each predicate unit picks a slot for each of its two arguments, and answers twenty true-or-false predicates, and the training signal is only the reconstruction of the frame.\par
+3-c FOSAE invents its own predicates over objects, with no supervision, and hands the result to a classical planner.\par
+\smallskip
+4-a The paper tests FOSAE on the 8-puzzle and on a rendered Blocksworld, and the test is whether a plan is found.\par
+4-b Its experiments are synthetic, and the only question they ask is whether a planner finds a plan.\par
+\smallskip
+5-a We work on video because the frames of one clip are states of the same world.\par
+5-b Video suits the question: one clip gives many states of one world, and a change between two frames is an action.\par
+\smallskip
+6-a The hypothesis of the thesis is that the model learns better when its world has clear rules.\par
+6-b I expect the model to learn better when the world it sees follows clear rules, and the four datasets are ordered by how clear their rules are.\par
+\smallskip
+7-a A FOSAE predicate has no name, and every triplet score in the relation literature compares names.\par
+7-b The obstacle is naming: the output bits mean nothing by themselves, so a score built on names cannot be used directly.\par
+\smallskip
+8-a We therefore do both: we fit a map from predicates to names, and we also report scores that need no name.\par
+8-b The framework gives the predicates names with a cross-validated map, and reports name-free scores beside them.\par
+\smallskip
+9-a A good reconstruction does not promise a usable action model, so planning is scored separately.\par
+9-b Rebuilding the frame well and planning well are two different things, so the framework scores them in two stages.\par
+\smallskip
+10-a A high score can come from the setup and not from the representation.\par
+10-b Zellers found a frequency baseline beating relation models on Visual Genome, and Hewitt and Liang found probes reaching 93\% on a control task with a random but fixed label for each word type, against 97.3\% on the real tags.\par
+10-c A score means nothing on its own, as a frequency baseline on Visual Genome and a probe on random labels both show.\par
+\smallskip
+11-a Every measure runs next to a uniform random model and next to the ground truth, and next to a trivial baseline where the measure has one.\par
+11-b For this reason each number comes with a random model, the ground truth and, where one exists, a trivial baseline.\par
+\smallskip
+12-a The contribution of the thesis is the evaluation framework.\par
+12-b What this thesis adds is the framework that makes the question answerable, and the measurements that come out of it.\par
+
+\bigskip
+\noindent\textbf{PARAGRAPHS, FIRST PASS 12/12}\par\medskip
+
+Visual relationship detection asks a model for triplets of a subject, a predicate and an object, with a box for each of the two objects. Every method of the field learns from named labels and is scored against named labels. FOSAE goes the other way: it invents its own predicates over objects with no supervision, and hands the result to a classical planner. It reads a frame as a small set of object slots, each predicate unit picks two of them, and the unit answers true or false; the only training signal is the reconstruction of the frame. Its paper tests this on the 8-puzzle and on a rendered Blocksworld, and the test it reports is whether a plan is found. ?? one line here on why that is not enough for real data\par
+
+This thesis asks whether FOSAE can do the same on real video. We work on video because the frames of one clip are states of one world, and a change between two frames is an action. The hypothesis is that the model learns better when the world it sees follows clear rules. The four datasets are ordered by that: in Something-Else the relations come from a PDDL domain, in KIT fixed rules compute them from 3D boxes, in HA-ViD an action label implies one relation, and in VidVRD people annotate them freely. ?? Something-Else vs KIT order caveat\par
+
+Two things make the question hard to answer. A FOSAE predicate has no name, and every triplet score in the relation literature compares a name with a name, so the framework both fits a map from predicates to names and reports scores that need no name. And a good reconstruction does not promise a usable action model, so the planning stage is scored on its own, with plans found, plans valid and the prediction of the next state. A third point is weaker but it decides the shape of every table: a high score can come from the setup rather than from the representation, as a frequency baseline on Visual Genome and a probe trained on random labels both show. Every measure therefore runs next to a uniform random model, next to the ground truth, and next to a trivial baseline where one exists.\par
+
+What this thesis adds is the framework itself, together with the four datasets in one format and the measurements that come out of them. ?? results sentence, then the chapter map\par
+
+\bigskip
+\noindent\textbf{PARAGRAPHS, SECOND PASS 12/12}\par\medskip
+
+Visual relationship detection asks a model for triplets of a subject, a predicate and an object, with a box for each of the two objects. The methods of this field learn from named labels and are scored against named labels. FOSAE works the other way round. It reads a frame as a small set of object slots, each predicate unit picks two of them, and the unit answers true or false, and the only training signal is how well the frame is rebuilt. No relation label enters the training at any point. Its paper tests this on the 8-puzzle and on a rendered Blocksworld, and reports one thing, whether a planner found a plan.\par
+
+This thesis asks whether the same network can do plannable visual relationship detection on real video. Video suits the question, because the frames of one clip are states of one world and a change between two frames is an action. My hypothesis is that the model learns better when that world follows clear rules, so the four datasets are ordered by where their relations come from: a PDDL domain in Something-Else, fixed geometric rules in KIT, an action label in HA-ViD, and free human annotation in VidVRD.\par
+
+Answering the question needs measurements that do not exist yet. A FOSAE predicate has no name, while every triplet score in the relation literature compares one name with another, so the framework fits a map from predicates to names and also reports scores that use no name. Rebuilding a frame well is not the same as having an action model that plans, so the planning stage is scored on its own. And a number means little by itself: on Visual Genome a frequency baseline beat the relation models of its time, and probes reach 93\% with a random but fixed label for each word type, against 97.3\% on the real tags. Every measure in this thesis therefore runs, where it applies, next to a uniform random model, next to the ground truth, and next to a trivial baseline where the measure has one.\par
+
+?? closing paragraph: contribution = the framework + the four datasets in one format + the numbers; then the chapter map. Write it after the results are final.\par
+
+\end{document}

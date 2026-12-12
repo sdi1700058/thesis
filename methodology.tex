@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Arial}[Path=dependencies/arial/fonts/, Extension=.ttf,
+  UprightFont=*, BoldFont=* Bold, ItalicFont=* Italic, BoldItalicFont=* Bold Italic]
+\usepackage{booktabs,tabularx,array,amsmath}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+\begin{document}
+
+\noindent\textbf{WHAT GOES IN HERE 12/12}\par\medskip
+
+the pipeline: raw annotation $\rightarrow$ one JSON format $\rightarrow$ bake $\rightarrow$ training $\rightarrow$ export $\rightarrow$ scores\par
+the two stages and every measure in them\par
+the state sources: FOSAE, random, gt\_values, gt\_objects, oracle\par
+the task sampler\par
+the protocol: train and val for every choice, test once\par
+?? where does the boundary with the DATASETS chapter sit? the four converters are a chapter of their own in outline 1, so keep only the common format and the slot rule here\par
+?? does the model description sit in BACKGROUND or here? I think background describes FOSAE as published and this chapter says what we run\par
+
+\bigskip
+\noindent\textbf{OUTLINE 1 12/12 (pipeline order)}\par\medskip
+
+1.) from four annotations to one format\par
+\quad 1.1) what the common JSON holds\par
+\quad 1.2) the slot rule: which object goes to which slot\par
+\quad 1.3) where the true relations come from in each dataset\par
+2.) the bake\par
+\quad 2.1) what one row of the bake is\par
+\quad 2.2) patches and boxes, and the size of a feature vector\par
+3.) training\par
+\quad 3.1) the settings we run\par
+\quad 3.2) the splits, and three repeats\par
+4.) the export: what a trained model gives us\par
+5.) the state sources we compare\par
+6.) stage one: the relations\par
+\quad 6.1) naming the predicates\par
+\quad 6.2) triplet mAP and the recall scores\par
+\quad 6.3) scores with no name: pair AP and B-cubed\par
+7.) stage two: the planning\par
+\quad 7.1) the tasks\par
+\quad 7.2) operators, planner, limits\par
+\quad 7.3) plans found, plans valid, step error\par
+\quad 7.4) the next state: the union rule and the safe rule\par
+8.) the protocol: train, validation, test\par
+9.) checks on the measures: the dummy worlds\par
+
+\medskip
+sentences:\par
+1.1) Every clip becomes one JSON file with the objects, a box for each object in each frame, and the relation instances with the frames where they start and end.\par
+1.2) The slot rule ranks the tracks of a clip by total box area over the clip, then by frame count, then by the identifier, and gives the first three a slot.\par
+1.3) Something-Else takes them from a PDDL domain, KIT computes them with fixed rules from 3D boxes, HA-ViD gets one relation from the action label, and VidVRD has them annotated. ?? this belongs in the datasets chapter, keep a table of one line each here\par
+2.1) One row of the bake is one frame: three slots, each with the image patch of the object and its box, and the padding value where a slot is empty.\par
+2.2) A patch is 48 by 48 pixels in three colours, and a box is four one-hot blocks in bins of 5 pixels on a 200 by 300 canvas, so a slot is 7112 numbers.\par
+3.1) We run FOSAE with 40 predicate units, 2 arguments each and 20 predicates per unit, which gives a state of 800 bits.\par
+3.2) Each dataset keeps its own published split where it has one, and every configuration trains three times.\par
+4.) An export holds, for every frame of every clip, the 800 bits, the slot that each argument picked, and the decoded boxes.\par
+5.) We score five state sources: FOSAE, a uniform random model, two baselines built from the ground truth, and the oracle itself.\par
+6.1) A predicate is a number, so we fit a map from predicates to true relation names on the training clips and apply it on the test clips.\par
+6.2) Triplet mAP is the VidVRD measure: a prediction counts when the triplet matches by name and the two trajectories overlap the true ones by at least half.\par
+6.3) Pair AP ignores the predicate and asks only whether the right pair of objects was reported, and B-cubed asks whether the predicate groups the same instances as the true relation does.\par
+7.1) A task is a clip with a start frame and a goal frame.\par
+7.2) The operators come from the transitions of the training clips, one for each distinct effect, and Fast Downward searches with blind A* under a time and a memory limit.\par
+7.3) We report the share of tasks where a plan was found, the share of tasks whose plan breaks none of the four rules, and the box error of the plan against the real frames. ?? the valid share counts every task, so a task with no plan counts as not valid. check that I write it that way everywhere\par
+7.4) We also ask the simpler question of whether the state after one action can be predicted, with two rules for reading the effect of an action out of the data.\par
+8.) Every choice of a parameter uses the training and validation clips only, and the test clips produce the final table once.\par
+9.) Each measure also runs on small worlds whose answer we know in advance.\par
+
+\bigskip
+\noindent\textbf{OUTLINE 2 12/12 (by the question each part answers)}\par\medskip
+
+1.) what has to be measured, and why two stages?\par
+2.) how do you compare predicates that have no names?\par
+\quad 2.1) give them names\par
+\quad 2.2) take the names out of the score\par
+\quad 2.3) ?? which one is the headline? I keep both and say why\par
+3.) how do you tell a real score from a lucky one?\par
+\quad 3.1) the random model\par
+\quad 3.2) the two ground-truth baselines\par
+\quad 3.3) the oracle\par
+\quad 3.4) the trivial baselines\par
+4.) can a planner use the states?\par
+\quad 4.1) what is a task\par
+\quad 4.2) where the actions come from\par
+\quad 4.3) what counts as success\par
+5.) how are the parameters chosen without touching the test clips?\par
+6.) what runs on what: the pipeline in one page\par
+7.) how do we know the measures themselves are right?\par
+
+\medskip
+sentences:\par
+1.) The supervisors fixed the two stages on 15/09: first the relations, then the planning, because a state can carry the right relations and still be useless to a planner, and the other way round.\par
+2.1) The naming map is the one used for unsupervised part-of-speech tagging: give each learned symbol the true name it most often co-occurs with, fit on one part of the data and score on another.\par
+2.2) Pair AP drops the predicate name and keeps the pair of objects, and B-cubed scores the grouping of instances instead of the label.\par
+2.3) Many-to-one naming rewards a model that puts everything on frequent names, so the one-to-one map and the name-free scores go beside it.\par
+3.1) The random model keeps the bindings of the trained export and flips every bit with probability one half.\par
+3.2) One ground-truth baseline keeps the true facts and randomises their values, the other keeps the values and randomises which objects they bind, so each one shows which half of the truth a measure needs.\par
+3.3) The oracle gives the true relations in the place of the learned state, so a failure after it is a failure of the planning stage.\par
+3.4) Where a measure has an obvious cheap answer, that answer is the trivial baseline. ?? the frequency prior for mAP; what is the trivial baseline of the step error, the straight line, write it down\par
+4.1) A task is a clip, a start frame and a goal frame, and we sample them with a fixed rule so that every source plans the same tasks.\par
+4.2) The actions come from the transitions of the training clips, and each action keeps the bits that it changes, which are also its precondition.\par
+4.3) A plan found is not a plan that is right, so we also check the plan against the real frames.\par
+5.) Training uses the training clips, every choice uses the validation loss, and the test clips are read once, at the end.\par
+6.) ?? pipeline figure: converter, bake, training, export, sources, metrics. One box each, left to right.\par
+7.) A dummy world is a hand-made world where the right value of a measure is known, and a measure that fails there would also fail on real data without us seeing it.\par
+
+\bigskip
+\noindent\textbf{OUTLINE 3 12/12 (two stages as the two halves of the chapter)}\par\medskip
+
+0.) what the chapter covers and what the datasets chapter covers\par
+1.) common ground\par
+\quad 1.1) the format, the slots, the bake\par
+\quad 1.2) FOSAE as we run it\par
+\quad 1.3) the five state sources\par
+2.) stage one in full\par
+\quad 2.1) the naming problem and the two answers\par
+\quad 2.2) every measure, what it rewards and what it cannot see\par
+3.) stage two in full\par
+\quad 3.1) tasks, operators, planner\par
+\quad 3.2) every measure, what it rewards and what it cannot see\par
+4.) protocol and controls, once for both stages\par
+5.) the checks: dummy worlds and the four criteria of each method\par
+
+\medskip
+sentences:\par
+0.) This chapter describes the framework, and the next one describes the four datasets that go through it.\par
+1.1) All four datasets end up as the same JSON, the same three slots per frame and the same bake.\par
+1.2) We run the network with 40 predicate units of 2 arguments and 20 predicates each, a pre-encoder of two layers, and the reconstruction loss of the paper with the embedding term of the project.\par
+1.3) FOSAE, random, two ground-truth baselines and the oracle all produce states in the same shape, so every measure takes all five.\par
+2.1) Either the predicates get names, or the score ignores names, and the framework reports both.\par
+2.2) ?? one subsection per measure, or one table with a row per measure? a table reads faster but the supervisor asked for the reasoning of each choice\par
+3.1) The planner is plug and play: Fast Downward, blind search, no heuristic that assumes anything about the domain.\par
+3.2) Found, valid, step error, next-state error. ?? and the memorisation number, do I report it here or in the results\par
+4.) The controls and the clip protocol apply to both stages, so they get one section instead of two.\par
+5.) Each method is also judged on four criteria. ?? the criteria list is in the spec, section 7, copy it here when I write this\par
+
+\bigskip
+$\rightarrow$ 2, because the thesis is the framework and the questions are the contribution, with the pipeline figure of outline 1 at the start and the "what each measure cannot see" line of outline 3 kept in every subsection (12/12)\par
+
+\bigskip
+\noindent\textbf{ROUGH SENTENCES 12/12}\par\medskip
+
+The framework has two stages because the supervisors asked for two, and because the two questions really are different.\par
+Stage one: are the relations of the model the true relations?\par
+Stage two: can a planner use the states?\par
+A model can pass one and fail the other, and FOSAE ?? (results) does exactly that in some of the datasets.\par
+Everything before the stages is shared: one JSON format, one slot rule, one bake, one training setup, five sources of states.\par
+A clip becomes one JSON file: objects with identifiers, a box per object per frame, relation instances with a first and a last frame.\par
+The bake turns each frame into three slots. The slot rule ranks the tracks of the clip by total box area, then frame count, then identifier, and the first three get the slots 0, 1 and 2.\par
+An object keeps its slot for the whole clip, which matters later, because the model can only bind arguments to slots and not to objects.\par
+Each slot carries the patch of the object, 48 by 48 in colour, and its box as four one-hot blocks in bins of 5 pixels on a 200 by 300 canvas, 7112 numbers in all.\par
+The network has 40 predicate units, each picks 2 slots, each gives 20 true-or-false predicates, so a frame becomes 800 bits.\par
+Training optimises the reconstruction of the frame and nothing else. No relation enters it. ?? true of the arm we run (zs0). other arms of the search add a zero-suppression term, mention it where I describe the search\par
+Each configuration trains three times, and every number in the thesis is the mean and the spread of those three runs. ?? say "spread" or "standard deviation"? the tables use the sd\par
+The bits have no names, and this is the central problem of stage one.\par
+First answer: name them. We fit the map on the training clips and use it on the test clips, after Gao and Johnson, who showed that fitting and scoring on the same data flatters the model. ?? they split the data in half, we split by clip group. say that\par
+Second answer: do not use names. Pair AP asks only whether the right pair of objects was reported, and B-cubed asks whether the predicate groups instances the way the true relation does.\par
+Triplet mAP is the VidVRD measure and stays the headline, because it is the one the literature reports. A prediction counts when the triplet matches by name and both trajectories overlap the true ones by at least half.\par
+We report R@50 and R@100 and the tagging precision beside it, as the VidVRD papers do.\par
+Stage two starts from a task: a clip, a start frame and a goal frame.\par
+The general rule takes a start frame and a goal $k$ frames later, with $k$ in 2, 4, 7 and 14, and keeps at most twenty tasks for each rule and each $k$, drawn with a fixed seed. The two frames must differ in the ground-truth state, so that a task asks for a real change.\par
+Every source plans the same task file, so the sources differ only in their states.\par
+The operators come from the transitions of the training clips. One operator stands for each distinct pair of added and deleted bits, and its precondition asks only for those bits, 0 for the added ones and 1 for the deleted ones.\par
+Fast Downward searches with blind A*, with a limit of ten minutes and eight gigabytes.\par
+A plan found says the search reached the goal. A plan valid says the decoded boxes of the plan break none of the four rules, teleport, flicker, malformed box and box off the canvas, and its share also counts the tasks with no plan at all. The step error says how far the plan is from the real frames, in square pixels, with the straight line between the start and the goal as the trivial comparison.\par
+Next-state prediction is the smaller question behind planning: given a state and an action, do we get the next state?\par
+We read actions out of the data with two rules: the union rule, which takes every change the action ever shows, after the constant-effect idea of the Cube-Space autoencoder, and the safe rule, after SAM learning, which keeps only the bits that every observed transition changes the same way. ?? the SAM paper puts the caution on the preconditions, our code puts it on the effects. say which one I mean.\par
+Controls: the random model, two ground-truth baselines, the oracle and a trivial baseline where one exists.\par
+?? order of the rows in every table: FOSAE, random, gt\_values, gt\_objects, oracle. Keep that order everywhere.\par
+Protocol: the search and every choice use the training and validation clips, and the test clips are read once, for the final table.\par
+The hyperparameter search runs 24 of the 72 points of the grid, chosen so that each value of each knob occurs the same number of times, and KIT runs 12 of those 24. The best three and the anchor run again with two seeds, and the winner runs longer. ?? check the count again before I write it: 24 of 72, P in 10/20/40, U in 20/40/80, zero-suppression 0 or 0.1, temperature two schedules, learning rate two values\par
+The choice uses the validation loss only, and the code that chooses never opens the test file.\par
+Last, the measures themselves are checked on small worlds whose answer is known in advance.\par
+
+\bigskip
+\noindent\textbf{SENTENCES, SECOND PASS 12/12}\par\medskip
+
+1-a The framework works in two stages, the relations first and the planning second.\par
+1-b The evaluation splits in two, because a state can carry the right relations and still be useless to a planner.\par
+1-c The two stages follow the split that the supervisors asked for on 15/09: relation extraction first, planning second.\par
+\smallskip
+2-a Before either stage, all four datasets pass through the same format, the same slot rule and the same bake.\par
+2-b Everything upstream of the two stages is shared, so the datasets differ only in the data itself.\par
+\smallskip
+3-a The slot rule ranks the tracks of a clip by total box area, then by frame count, then by identifier, and gives a slot to the first three. ?? in SE, KIT and HA-ViD a role filter decides which tracks are candidates before the ranking\par
+3-b Each clip keeps three objects, chosen by the area that their boxes cover over the whole clip, and each of them keeps one slot until the clip ends.\par
+\smallskip
+4-a Each slot holds the patch of the object, 48 by 48 pixels in colour, and its box as four one-hot blocks in bins of 5 pixels, which comes to 7112 numbers.\par
+4-b A slot is an image patch and a box, written as 7112 numbers.\par
+\smallskip
+5-a The network has 40 predicate units, each binds 2 slots and answers 20 predicates, so a frame becomes 800 bits.\par
+5-b With 40 units of 2 arguments and 20 predicates each, one frame turns into 800 true-or-false values.\par
+\smallskip
+6-a Training optimises the reconstruction of the frame, and no relation label enters it.\par
+6-b No relation label enters training at any point: the model is asked only to rebuild the frame it saw.\par
+\smallskip
+7-a The learned bits have no names, and this is the problem that stage one has to solve. ?? this is the sentence I keep rewriting\par
+7-b The whole of stage one depends on naming, because the output of the model is a numbered bit and the ground truth is a word.\par
+\smallskip
+8-a We fit the map from predicates to names on the training clips and apply it to the test clips, because a map fitted and scored on the same data flatters the model.\par
+8-b The naming map is fitted on the training clips and used on the test clips, after Gao and Johnson, who showed how much a map fitted on the scored data inflates the result.\par
+\smallskip
+9-a Beside the named scores we report scores that use no name at all.\par
+9-b Pair AP keeps the pair of objects and drops the predicate, and B-cubed asks whether the predicate groups instances the way the true relation groups them.\par
+\smallskip
+10-a Triplet mAP stays the headline score of stage one, because it is the measure that the video relation literature reports.\par
+10-b A triplet counts as correct when the names match and both trajectories overlap the true ones by at least half, which is the VidVRD rule.\par
+\smallskip
+11-a A task is a clip with a start frame and a goal frame.\par
+11-b A task gives the planner the state of one frame and the state of a later frame of the same clip, and asks for the steps in between.\par
+\smallskip
+12-a The general rule pairs a frame with the frame $k$ later, for $k$ in 2, 4, 7 and 14, and keeps at most twenty tasks for each rule and each $k$.\par
+12-b Tasks come from fixed rules with a fixed seed, and every source plans the same task file, so the sources differ only in their states.\par
+\smallskip
+13-a The operators come from the transitions of the training clips, and Fast Downward searches them with blind A*, under ten minutes and eight gigabytes.\par
+13-b The planner stays as it is: blind search, no heuristic that assumes anything about the domain, on operators mined from the transitions of the training clips.\par
+\smallskip
+14-a We report the share of tasks with a plan, the share of tasks with a valid plan, and the box error of the plan against the real frames.\par
+14-b Found, valid and step error answer three different questions: did the search finish, is the result possible, and is it the right one.\par
+\smallskip
+15-a Next-state prediction asks the smaller question behind planning: after one action, is the next state the one we observe?\par
+15-b We read the effects of an action from the data with two rules, the union rule of the Cube-Space autoencoder and the cautious rule after SAM learning, and report the share of wrong bits under each.\par
+\smallskip
+16-a Every measure runs on five state sources: FOSAE, a uniform random model, two baselines built from the ground truth and the oracle.\par
+16-b The two ground-truth baselines separate the two halves of the truth: one keeps the facts and randomises their values, the other keeps the values and randomises which objects they bind.\par
+\smallskip
+17-a Every choice of a parameter uses the training and validation clips, and the test clips make the final table once.\par
+17-b The search chooses on the validation loss alone, and the code that chooses never reads a test file.\par
+\smallskip
+18-a Each measure is also run on small worlds whose correct value is known in advance.\par
+18-b A measure that gives the wrong answer on a world we built by hand gives the wrong answer on real video too, where nobody can see it.\par
+
+\bigskip
+\noindent\textbf{PARAGRAPHS, FIRST PASS 12/12}\par\medskip
+
+The evaluation works in two stages, relations first and planning second, as the supervisors asked on 15/09. The split also follows from the question: a state can carry the right relations and still give a planner nothing, and a state can plan well while its bits mean nothing a person would name. Everything upstream of the two stages is shared. All four datasets become the same JSON, pass the same slot rule and the same bake, and the network runs with the same settings on each of them, so a difference between datasets is a difference in the data.\par
+
+The slot rule ranks the tracks of a clip by the total area their boxes cover, then by frame count, then by identifier, and gives a slot to the first three. Each of them keeps that slot until the clip ends. A slot holds the patch of its object, 48 by 48 pixels in colour, and its box as four one-hot blocks in bins of 5 pixels, which comes to 7112 numbers. The network has 40 predicate units, each binds two slots and answers 20 predicates, so one frame becomes 800 bits. Training asks only for the reconstruction of the frame; no relation label enters it at any point.\par
+
+The whole of stage one depends on naming, because the model outputs a numbered bit and the ground truth is a word. We answer twice. First we fit a map from predicates to names on the training clips and apply it on the test clips, after Gao and Johnson, who showed how much a map fitted on the data it is scored on inflates the result. With that map, triplet mAP is the headline score, with the VidVRD rule: a triplet counts when the names match and both trajectories overlap the true ones by at least half. Second we drop the names: pair AP keeps the pair of objects and ignores the predicate, and B-cubed asks whether the predicate groups instances the way the true relation does. ?? one more sentence on what mAP cannot see\par
+
+Stage two starts from a task, a clip with a start frame and a goal frame. The general rule pairs a frame with the frame $k$ later, for $k$ in 2, 4, 7 and 14, keeps at most twenty tasks for each rule and each $k$, and draws them with a fixed seed. Every source plans the same task file, so the sources differ only in their states. The operators come from the transitions of the training clips, and Fast Downward searches them with blind A* under ten minutes and eight gigabytes. We report the share of tasks where a plan was found, the share of tasks whose plan breaks none of the four rules, and the box error of the plan against the real frames. Behind planning sits a smaller question: after one action, is the next state the one we observe? We answer it under two rules for reading the effect of an action out of the data, the union rule of the Cube-Space autoencoder and the cautious rule after SAM learning.\par
+
+Every measure runs on five state sources. ?? paragraph on the controls and the protocol, then the dummy worlds\par
+
+\bigskip
+\noindent\textbf{PARAGRAPHS, SECOND PASS 12/12}\par\medskip
+
+The evaluation works in two stages, relations first and planning second. The split follows what the supervisors asked for on 15/09, and it also follows from the question: a state can carry the right relations and give a planner nothing, and a state can plan well while its bits mean nothing a person would name. Everything upstream of the stages is shared. The four datasets become the same JSON, pass the same slot rule and the same bake, and the network runs with the same settings on each of them.\par
+
+The slot rule ranks the tracks of a clip by the total area their boxes cover, then by frame count, then by identifier, and gives a slot to the first three, which they keep until the clip ends. A slot holds the patch of its object and its box, 7112 numbers in all. The network has 40 predicate units, each binds two slots and answers 20 predicates, so one frame becomes 800 bits. Training asks only for the reconstruction of the frame. No relation label enters it.\par
+
+The whole of stage one depends on naming, because the model outputs a numbered bit while the ground truth is a word. The framework answers twice. It fits a map from predicates to names on the training clips and applies it to the test clips, after Gao and Johnson, who showed how much a map fitted on the data it is scored on inflates the result; with that map, triplet mAP is the headline, under the VidVRD rule that both names match and both trajectories overlap the true ones by at least half. It also reports scores that need no name: pair AP, which keeps the pair of objects and ignores the predicate, and B-cubed, which asks whether the predicate groups instances the way the true relation does.\par
+
+Stage two starts from a task, a clip with a start frame and a goal frame. The general rule pairs a frame with the frame $k$ later, for $k$ in 2, 4, 7 and 14, and keeps at most twenty tasks for each rule and each $k$, drawn with a fixed seed. Every source plans the same tasks, so the sources differ only in their states. The operators come from the transitions of the training clips, and Fast Downward searches them with blind A* under ten minutes and eight gigabytes. Three numbers come out: the share of tasks with a plan, the share of tasks with a valid plan, and the box error of the plan against the real frames. Behind planning sits a smaller question, whether the state after one action is the state we observe, and we answer it under two rules for reading the effect of an action out of the data, the union rule of the Cube-Space autoencoder and the cautious rule after SAM learning.\par
+
+?? last two paragraphs: (1) the five sources and why each one is there, (2) the clip protocol and the dummy worlds. Write them after the search ends, so the search paragraph has its real numbers.\par
+
+\end{document}
