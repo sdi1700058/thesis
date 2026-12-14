@@ -212,4 +212,83 @@ Answering the question needs measurements that do not exist yet. A FOSAE predica
 
 ?? closing paragraph: contribution = the framework + the four datasets in one format + the numbers; then the chapter map. Write it after the results are final.\par
 
+
+\noindent OUTLINE 4 12/12 (the reader's objections first)\par
+
+\noindent 1.) why would a planner want relations at all?\par
+\noindent    1.1) what does a planner need that a detector does not give?\par
+\noindent    1.2) why video and not single images?\par
+\noindent 2.) why not label the relations and train on them, as the field does?\par
+\noindent    2.1) what does a relation label cost on video?\par
+\noindent    2.2) what does FOSAE give in exchange for dropping the labels?\par
+\noindent 3.) why FOSAE and not the propositions of Latplan?\par
+\noindent    3.1) ?? does this belong here or in background. outline 1 put it at 1.3\par
+\noindent 4.) what would it mean if FOSAE scores zero?\par
+\noindent    4.1) which part failed: the network, the naming step, or the dataset?\par
+\noindent    4.2) does a zero on every rung say anything about the ladder?\par
+\noindent 5.) how do we know that a score is real?\par
+\noindent    5.1) what does a random model score on the same measure?\par
+\noindent    5.2) what does the ground truth score?\par
+\noindent 6.) what is in the thesis then?\par
+\noindent    6.1) four datasets, one format, one slot rule\par
+\noindent    6.2) two stages, relations and planning\par
+\noindent    6.3) four reference sources beside FOSAE\par
+\noindent 7.) what came out?\par
+\noindent 8.) where is each part?\par
+
+\noindent sentences:\par
+\noindent 1.) A planner tests a precondition, so it needs a state made of facts about the objects, and a list of boxes with class names does not give that.\par
+\noindent 1.1) A detector answers what is in the frame, and a planner asks what holds between the things in the frame.\par
+\noindent 1.2) One clip gives many states of one world, and the change between two frames is the action.\par
+\noindent 2.) Relation labels for video exist, and a model trained on them stays inside the predicate list that its labels came with. ?? too strong, RePro does open vocabulary, but it still trains on the base triplets\par
+\noindent 2.1) Of the four datasets only VidVRD carries relations that a person annotated frame by frame, in 30-frame segments, and the other three derive theirs: Something-Else from the twentybn PDDL domain, KIT from the spatial relations that the dataset gives on each frame, and HA-ViD from the verb of the action label.\par
+\noindent 2.2) FOSAE sees no relation label at any point of training, so the question is whether a reconstruction loss alone finds relations that are true and that plan.\par
+\noindent 3.) Latplan encodes a whole image into propositions, and FOSAE reads the frame as object slots, so each predicate takes objects as arguments: 40 units, 2 arguments each, 20 predicates per unit, 800 bits for one frame.\par
+\noindent 4.) A score of zero has more than one cause, and the framework has to separate them.\par
+\noindent 4.1) The network can fail to learn, the map from predicate numbers to names can fail, or the dataset can hold too few labelled relations to score. ?? SE has 340 relation instances over 234 clips and 2.7\% of frames carry one (C.3). is that a fourth cause or part of the third\par
+\noindent 4.2) ?? if all four rungs sit near zero, the ladder is untested and not refuted. intro or discussion? I think one clause in the intro, the rest in the discussion\par
+\noindent 5.) Every measure runs, where it applies, next to a uniform random model, next to two ground-truth random baselines and next to the oracle.\par
+\noindent 5.1) The uniform random model sets each bit of the state to 1 with chance 0.5, and keeps the bindings and the frames of the learned export.\par
+\noindent 5.2) ?? the ground-truth baselines are the interesting ones: true values with the object slots permuted per clip reach 41.50 mAP on SE and 47.06 on VidVRD, and true object slots with random values reach 0.91 and 0.00 (main\_table.md 12/12). so randomising the values destroys the triplet score, while permuting the slots leaves much of it. ?? in SE 126 of 234 clips hold 2 tracks, so the permutation is the identity in about half of them (metrics/sources.py counts this as identity\_clips). say it in the intro or save it for the results?\par
+\noindent 6.) This thesis is an evaluation framework, and it adds no new model.\par
+\noindent 6.1) Three converters bring Something-Else, KIT Bimanual Actions and HA-ViD into the VidVRD JSON format, and one slot rule covers all four.\par
+\noindent 6.2) Stage one asks whether the learned predicates carry the true relations, and stage two asks whether a planner can use the learned states.\par
+\noindent 6.3) ?? "four reference sources" reads like a table caption. "we never report a number alone"?\par
+\noindent 7.) ?? results: FOSAE mAP stays at or under 1.32 on all four rungs, while its bit error on SE under the safe rule is 13.50 against 50.23 for the random model, and under the union rule 20.53 against 49.96. it finds plans on 24.03\% of the SE tasks, against 0.00\% for the uniform random model and for the random-value baseline, while the permuted-object baseline finds 80.88\% (main\_table.md 12/12). rewrite after final\_eval, and say which of these are tuned runs\par
+\noindent 8.) as in outline 1\par
+
+\bigskip\noindent\textbf{SENTENCES, THIRD PASS 12/12}\par\medskip
+
+\noindent 1-a A planner tests preconditions, so it needs a state made of facts about objects, and a list of boxes with class names does not give that.\par
+\noindent 1-b What a planner reads is a set of facts, and a detector hands it a set of boxes.\par
+
+\noindent 2-a A detector answers what is in the frame, and a planner asks what holds between the objects in it.\par
+\noindent 2-b Relations are the part of a frame that a planner can act on.\par
+
+\noindent 3-a One clip gives many states of one world, and the change between two frames is the action.\par
+\noindent 3-b We work on video because consecutive frames of a clip are states of the same world, and a transition between two of them is what the planner needs.\par
+
+\noindent 4-a Relation labels for real video exist, and a model trained on them stays inside the predicate list of those labels.\par
+\noindent 4-b The field learns from named labels and scores against named labels, so each model produces the predicates that someone wrote down first.\par
+
+\noindent 5-a FOSAE sees no relation label at any point of its training.\par
+\noindent 5-b The only training signal of FOSAE is the reconstruction of the frame, and no relation label enters it.\par
+
+\noindent 6-a Latplan encodes a whole image into propositions, and FOSAE reads the frame as object slots and learns predicates over them.\par
+\noindent 6-b Each of the 40 predicate units picks one object slot for each of its two arguments and answers 20 true-or-false predicates, which makes 800 bits for one frame. Nothing forces the two arguments to differ: in the trained exports 32 to 37 of the 40 units pick the same slot twice (measured).\par
+
+\noindent 7-a A score of zero has more than one cause, and the framework has to separate them.\par
+\noindent 7-b If FOSAE scores zero, we still have to say which part failed: the network, the map from predicate numbers to names, or a dataset with too few labelled relations.\par
+
+\noindent 8-a If every rung scores near zero, the ladder stays untested.\par
+\noindent 8-b A hypothesis about the order of four datasets needs scores that move, and four scores near zero say nothing about the order. ?? repeats the same word order twice, cut one half\par
+
+\noindent 9-a Every measure runs next to a uniform random model, next to two ground-truth random baselines and next to the oracle.\par
+\noindent 9-b Every score runs next to a uniform random model, two ground-truth random baselines and the oracle, where the measure allows it. ?? this one names the controls, so it is no longer the short line\par
+
+\noindent 10-a On Visual Genome a frequency baseline beat the earlier relation models, and probes reach 93\% with random but fixed labels against 97.3\% on the real tags.\par
+\noindent 10-b One result inside relation detection and one from NLP decide how we report: on Visual Genome a frequency prior beats earlier relation models, and a probe passes a control task with random labels. So every score here runs next to a control.\par
+
+\noindent $\rightarrow$ 3 still, with 4.) point 4 (what a zero would mean) folded into its 2.2, and 1.1 of this outline into its 1.2. Outline 4 starts by defending the premise, and the first page should not read as a defence (12/12)\par
+
 \end{document}
