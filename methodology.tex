@@ -259,4 +259,98 @@ Stage two starts from a task, a clip with a start frame and a goal frame. The ge
 
 ?? last two paragraphs: (1) the five sources and why each one is there, (2) the clip protocol and the dummy worlds. Write them after the search ends, so the search paragraph has its real numbers.\par
 
+
+\noindent OUTLINE 4 12/12 (what could make a number lie)\par
+
+\noindent 1.) what this chapter decides\par
+\noindent     1.1) the boundary with the datasets chapter\par
+\noindent     1.2) the four criteria every measure has to meet ?? spec section 7, copy them here\par
+\noindent 2.) the shared machinery, once, before any measure\par
+\noindent     2.1) one format, the slot rule, the bake\par
+\noindent     2.2) FOSAE as we run it, and the five state sources\par
+\noindent 3.) threat one: the bit has no name\par
+\noindent     3.1) fit the map away from the clips we score\par
+\noindent     3.2) scores that use no name at all\par
+\noindent 4.) threat two: the number is easy to get\par
+\noindent     4.1) the uniform random model\par
+\noindent     4.2) the two ground-truth baselines\par
+\noindent     4.3) the oracle, and a trivial baseline where one exists\par
+\noindent 5.) threat three: the test clips leak into the choice\par
+\noindent     5.1) train, validation, test, per dataset\par
+\noindent     5.2) what the search reads and what it never opens\par
+\noindent     5.3) three runs, and the spread beside the mean\par
+\noindent 6.) threat four: the tasks pick themselves\par
+\noindent     6.1) the sampling rule and the one task file\par
+\noindent     6.2) tasks that ask for no change\par
+\noindent 7.) threat five: the planner replays what it already saw\par
+\noindent     7.1) where the operators come from\par
+\noindent     7.2) found, valid, step error\par
+\noindent     7.3) two rules for the effect of an action\par
+\noindent 8.) threat six: the measure itself is wrong\par
+\noindent     8.1) the dummy worlds\par
+\noindent 9.) what each measure still cannot see ?? one line per measure, or one table at the end of the chapter\par
+
+\noindent sentences:\par
+\noindent 1.) This chapter describes the framework, and the next one describes the four datasets that pass through it.\par
+\noindent 1.1) What holds for all four datasets sits here, and what holds for one of them sits in the datasets chapter.\par
+\noindent 1.2) Every measure answers the same four questions before we report it. ?? the four are in the spec, section 7\par
+\noindent 2.) The two stages share one format, one slot rule, one bake, one training setup and five state sources.\par
+\noindent 2.1) The slot rule ranks the tracks of a clip by total box area, then by frame count, then by identifier, and gives a slot to the first three, which they keep until the clip ends.\par
+\noindent 2.2) We run 40 predicate units of 2 arguments and 20 predicates each, so a FOSAE frame becomes 800 bits. The oracle and the two ground-truth baselines hold one bit for each ordered pair of objects and each named predicate, 54 bits on SE and 84 on KIT, so a measure that needs the learned width takes only two of the five sources.\par
+\noindent 3.) A learned predicate is a number and the ground truth is a word, so a named score reports the model and our naming map together.\par
+\noindent 3.1) We fit the map on the training clips and apply it to the test clips, after Gao and Johnson, who fit the map from states to tags on one half of the corpus and score the other half. Johnson measured the inflation that this repairs: 0.62 many-to-one against 0.40 one-to-one.\par
+\noindent 3.2) Pair AP drops the predicate and keeps the pair of objects, and B-cubed scores the grouping of instances instead of the label.\par
+\noindent 4.) A score alone says nothing, so every measure also runs on sources whose correct value we know in advance.\par
+\noindent 4.1) The random model keeps the bindings of the trained export and sets every bit to 1 with chance one half, and on SE its B-cubed F1 is 8.67 against 8.22 for FOSAE.\par
+\noindent 4.2) gt\_values keeps the fact layout of the oracle and randomises the truth values, gt\_objects keeps the facts and permutes the object slots of each clip, and gt\_objects still reaches 41.50 mAP on SE.\par
+\noindent 4.3) The oracle puts the true relations in the place of the learned state, and where a measure has an obvious cheap answer we report that answer beside it. ?? name the trivial baseline of each measure, the straight line for the step error, the frequency prior for mAP\par
+\noindent 5.) Every choice of a parameter uses the training and validation clips, and the test clips make the final table once.\par
+\noindent 5.1) Each dataset keeps its published split where it has one, and KIT uses the fold s4 for test and the fold s3 for validation.\par
+\noindent 5.2) The choice reads best\_val\_BCE and nothing else, and a test checks this with a test\_metrics.json that is not valid JSON.\par
+\noindent 5.3) The search runs 24 of the 72 grid points, KIT runs 12 of them, and every FOSAE and baseline cell is the mean and the spread of three runs. The oracle runs once, so its row carries no spread.\par
+\noindent 6.) The tasks decide half of a planning result, so one rule makes them and every source plans the same file.\par
+\noindent 6.1) The general rule pairs a frame with the frame k later, for k in 2, 4, 7 and 14, and keeps at most twenty tasks for each rule and each k, drawn with a fixed seed.\par
+\noindent 6.2) A task whose two frames hold the same state asks for nothing, so the general rule takes a pair only when the two ground-truth states differ. The special rules come from the labels or from the true relations, and the scorer counts a task whose start equals its goal apart from found, valid and optimal. ?? KIT changes its true relations on 65.7\% of adjacent frames and VidVRD on 1.0\%, so one rule gives four very different task sets\par
+\noindent 7.) The operators come out of the data, so a plan can be a replay of a transition that training already showed.\par
+\noindent 7.1) One operator stands for each distinct pair of added and deleted bits in the training transitions, and its precondition asks only for those bits.\par
+\noindent 7.2) Found says the search reached the goal. Valid says the search found a plan and its decoded boxes break none of the four rules, and its share counts every task, so a task with no plan counts as not valid. The step error says how far the plan sits from the real frames.\par
+\noindent 7.3) The union rule takes every change an action ever shows, after the constant effect of the Cube-Space autoencoder, and the safe rule keeps only the bits that every post-state of the action agrees on, after SAM learning. It narrows the effect of an action, not its precondition.\par
+\noindent 8.) A measure that gives the wrong answer on a hand-made world gives the wrong answer on real video. Real video holds no known answer to catch it with.\par
+\noindent 8.1) Most measures run on small worlds whose correct value we write down before the run, and these worlds are no part of the ladder. ?? B-cubed has no dummy world yet. Build one, or say in the chapter which measures the check leaves out.\par
+\noindent 9.) Every measure has a blind spot, and the chapter states it where the measure is defined. ?? this is the line outline 3 wanted in every subsection, decide table or prose\par
+
+\bigskip\noindent\textbf{SENTENCES, THIRD PASS 12/12}\par\medskip
+
+\noindent 1-a Every number in this chapter can go wrong in a way we can name, and the chapter follows those ways.\par
+\noindent 1-b The framework is a set of answers to the ways a score looks good for the wrong reason.\par
+
+\noindent 2-a The bits have no names, so a named score measures the naming map as much as the model.\par
+\noindent 2-b A named score reports the model and the map at once, and we hold them apart by fitting the map on clips that we do not score.\par
+
+\noindent 3-a A control that scrambles object identity reaches 41.50 mAP on SE, so much of that score survives wrong objects.\par
+\noindent 3-b gt\_objects keeps every true fact and permutes the slots of each clip, and its SE mAP of 41.50 stands against 1.20 for FOSAE. ?? with two filled slots the permutation is the identity about half the time, read identity\_clips before I use this number\par
+
+\noindent 4-a On KIT both FOSAE and the random model score 100.00 pair AP, so pair AP says nothing about KIT.\par
+\noindent 4-b A measure that gives every source the same value has no use on that dataset, and the table has to say so in place.\par
+
+\noindent 5-a The spread of three runs can be as large as the number itself, so every FOSAE and baseline cell carries it.\par
+\noindent 5-b We report the mean and the spread of three runs, because the SE found share is 24.03 with a spread of 20.99.\par
+
+\noindent 6-a The code that chooses a configuration never opens a test file, and a test proves it with a test file that is not valid JSON.\par
+\noindent 6-b The search chooses on the validation loss alone, and the test clips stay closed until the final table.\par
+
+\noindent 7-a One rule makes the tasks, every source plans the same file, and the sources differ only in their states.\par
+\noindent 7-b Tasks come from a fixed rule with a fixed seed, so a planning score cannot come from an easier set of tasks.\par
+
+\noindent 8-a The operators come from the transitions of the training clips, so we have to ask whether a plan is more than a replay.\par
+\noindent 8-b A found plan can be a chain of transitions that training already showed, and the box error against the real frames is what catches that. ?? is it, or do I need the memorisation number here\par
+
+\noindent 9-a On HA-ViD the gt\_values baseline finds a plan for 100.00 of the tasks and the oracle finds one for 87.62, so a plan found is far from a plan that is right.\par
+\noindent 9-b A degenerate source plans more often than the oracle, so found alone proves nothing. FOSAE therefore reports found beside valid and the step error. The oracle and the ground-truth baselines carry no decoded boxes, so they report found alone, and the table says so with a dash.\par
+
+\noindent 10-a Most measures run on worlds whose answer we write down first, because a measure we never checked gives a number we cannot defend.\par
+\noindent 10-b Dummy worlds test the measures, not the model, and they report pass or fail on their own page.\par
+
+\noindent $\rightarrow$ 2 stays the spine, with section 3 of it replaced by the threat list of 4 and the "cannot see" line of 3 under every measure (12/12) ?? a chapter that opens on threats reads like a defence, so try the threats as one table at the end before I commit to this\par
+
 \end{document}
